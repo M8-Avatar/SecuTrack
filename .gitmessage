@@ -6,13 +6,13 @@
 #
 # ---------------------------------------------------------------------------
 # type     : spec | design | test | feat | fix | docs | chore
-# domaine  : booking | cancel | payment | admin | …
-# SPEC-ID  : SPEC-BOOKING-04 — obligatoire pour spec, test, feat, fix
+# domaine  : auth | asset | risk | action
+# SPEC-ID  : SPEC-RISK-01 — obligatoire pour spec, test, feat, fix
 #
 # Exemples
-#   spec(cancel): SPEC-CANCEL-03 annulation client à moins de 48h
-#   test(cancel): CASE-CANCEL-11 retenue de 50 % sur le montant total
-#   feat(cancel): SPEC-CANCEL-03 règle de retenue dans CancellationPolicy
+#   spec(risk): SPEC-RISK-01 matrice d'évaluation nominale
+#   test(risk): CASE-RISK-01 frontières de la matrice de criticité
+#   feat(risk): SPEC-RISK-01 calcul de la criticité dans le domaine
 #
 # Activer ce gabarit :  git config commit.template .gitmessage
 # ---------------------------------------------------------------------------
