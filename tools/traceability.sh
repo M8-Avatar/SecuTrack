@@ -39,12 +39,25 @@ warn() { printf 'RUPTURE  %s\n' "$1" >&2; ruptures=$((ruptures + 1)); }
 test_files=$(find tests -type f ! -path 'tests/cases/*' ! -name 'TEMPLATE.md' 2>/dev/null)
 
 # --- SPEC -> REQ ------------------------------------------------------------
-# Un REQ est rattaché au dernier SPEC rencontré au-dessus de lui, dans le même fichier.
+# Une spécification commence à un titre de niveau 1 ou 2 qui contient son ID
+# (« ## SPEC-ACTION-02 — … ») et s'arrête au titre de niveau 1 ou 2 suivant.
+# Tous les REQ cités dans cette section lui sont rattachés, y compris plusieurs
+# sur la même ligne. Une référence à une autre SPEC dans le corps du texte
+# (« voir SPEC-ACTION-03 ») ne change pas la section en cours.
 pairs_spec_req=$(
   awk '
     FNR == 1 { cur = "" }
-    { if (match($0, /SPEC-[A-Z0-9]+-[0-9][0-9]/)) cur = substr($0, RSTART, RLENGTH) }
-    { if (cur != "" && match($0, /REQ-[0-9][0-9][0-9]/)) print cur "\t" substr($0, RSTART, RLENGTH) }
+    /^##?[^#]/ {
+      cur = ""
+      if (match($0, /SPEC-[A-Z0-9]+-[0-9][0-9]/)) cur = substr($0, RSTART, RLENGTH)
+    }
+    cur != "" {
+      line = $0
+      while (match(line, /REQ-[0-9][0-9][0-9]/)) {
+        print cur "\t" substr(line, RSTART, RLENGTH)
+        line = substr(line, RSTART + RLENGTH)
+      }
+    }
   ' specs/*.md 2>/dev/null | sort -u
 )
 
