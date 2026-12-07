@@ -31,6 +31,7 @@ Chaque test repart d'un jeu de données réinitialisé.
 - Sa date de clôture correspond au 15/02/2027 à 10:00.
 - La demande répétée ne modifie pas cette date.
 - Aucun deuxième événement de clôture effective n'est créé.
+- L'API peut refuser la transition identique ou répondre sans effectuer de modification, selon la convention arrêtée en conception.
 
 **Résultat obtenu :** à remplir à l'exécution.
 

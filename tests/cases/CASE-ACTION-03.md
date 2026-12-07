@@ -145,6 +145,8 @@ Le jeu de données contient :
 
 ### TC-04-A — Accès à l'historique d'un autre contributeur
 
+**Version de validation :** V1 et suivantes.
+
 **Données d'entrée :**
 - A assignée à Marc.
 - Thomas authentifié en tant que contributeur actif.
@@ -160,20 +162,41 @@ Le jeu de données contient :
 
 ### TC-04-B — Accès après désactivation du compte
 
+**Version de validation :** V1.
+
 **Données d'entrée :**
 - Thomas possède un compte actif et une session authentifiée.
 - B est assignée à Thomas.
 
 **Étapes :**
-1. Vérifier que Thomas peut initialement consulter l'historique de B.
+1. Vérifier que Thomas peut initialement consulter le détail de B.
 2. Désactiver le compte de Thomas.
-3. Réutiliser sa session existante pour demander l'historique de B.
+3. Réutiliser sa session existante pour demander le détail de B, puis l'historique de B.
 4. Tenter une nouvelle connexion.
 
 **Résultat attendu :**
-- La session précédemment ouverte ne permet plus d'accéder à l'historique.
+- La session précédemment ouverte ne permet plus d'accéder à aucune ressource protégée.
 - Aucun contenu de B ni de son historique n'est retourné.
 - La nouvelle connexion est refusée.
+
+**Résultat obtenu :** à remplir à l'exécution.
+
+### TC-04-C — Perte de la consultation de l'historique après désactivation
+
+**Version de validation :** ultérieure (consultation du journal par le contributeur, REQ-018).
+
+**Données d'entrée :**
+- Thomas possède un compte actif et une session authentifiée.
+- B est assignée à Thomas.
+
+**Étapes :**
+1. Vérifier que Thomas peut initialement consulter l'historique autorisé de B.
+2. Désactiver le compte de Thomas.
+3. Réutiliser sa session existante pour demander l'historique de B.
+
+**Résultat attendu :**
+- Thomas perd immédiatement l'accès à l'historique de B.
+- Aucun événement de l'historique de B n'est retourné.
 
 **Résultat obtenu :** à remplir à l'exécution.
 
@@ -271,7 +294,7 @@ Le jeu de données contient :
 - L'ancien et le nouvel assigné sont conservés dans le document persisté.
 - L'événement E4 est distinct des autres événements.
 - Les événements antérieurs à E4 restent inchangés.
-- Aucune information relative au risque traité n'est transmise à Marc.
+- Version ultérieure uniquement : Marc consulte les événements autorisés, et aucune information relative au risque traité ne lui est transmise.
 
 **Résultat obtenu :** à remplir à l'exécution.
 

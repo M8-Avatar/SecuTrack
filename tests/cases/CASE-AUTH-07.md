@@ -3,7 +3,7 @@
 **Spec couverte :** SPEC-AUTH-07
 **Exigences :** REQ-017
 **Version :** 2.3
-**Version cible :** ultérieure
+**Version cible :** V1 pour la collecte ; ultérieure pour l'affichage.
 
 ## Conditions d'exécution
 
@@ -16,6 +16,22 @@ Les dates affichées sont exprimées dans le fuseau horaire Indian/Reunion.
 Chaque test repart du jeu de données de référence réinitialisé, sauf préparation spécifique.
 
 La date de dernière connexion est distincte de la date de création du compte, de la date de modification du compte et de la dernière activité de l'utilisateur.
+
+Pour les tests de collecte, la donnée persistée est vérifiée directement, sans dépendre de l'existence de l'interface administrative de consultation.
+
+| Test | Collecte V1 | Affichage ultérieur |
+|---|---|---|
+| TC-01 — Jamais connecté | ✓ | ✓ |
+| TC-02 — Connexion réussie | ✓ | |
+| TC-03 — Remplacement de la date | ✓ | |
+| TC-04 — Échec d'authentification | ✓ | |
+| TC-05 — Consultation administrative | | ✓ |
+| TC-06 — Compte désactivé | ✓ | |
+| TC-07 — Navigation | ✓ | |
+| TC-08 — Première connexion | ✓ | |
+| TC-09 — Renouvellement de session | ✓ | |
+| TC-10 — Conservation après désactivation | ✓ | |
+| TC-11 — Connexions concurrentes | ✓ | |
 
 ## Jeu de données de référence
 
@@ -39,12 +55,12 @@ Date de référence : 15/09/2026 à 09:00, heure locale de La Réunion.
 
 **Étapes :**
 1. Julien crée le compte.
-2. Consulter la gestion des comptes.
-3. Examiner la donnée de dernière connexion du nouvel utilisateur.
+2. Vérifier la donnée persistée de dernière connexion du nouvel utilisateur (V1).
+3. Consulter la gestion des comptes (version ultérieure).
 
 **Résultat attendu :**
-- Aucune date de dernière connexion n'est enregistrée.
-- L'interface affiche « Jamais connecté » ou un libellé équivalent.
+- Aucune date de dernière connexion n'est enregistrée (V1).
+- L'interface affiche « Jamais connecté » ou un libellé équivalent (version ultérieure).
 - La date de création du compte n'est pas utilisée comme dernière connexion.
 
 **Résultat obtenu :** à remplir à l'exécution.
@@ -61,7 +77,7 @@ Date de référence : 15/09/2026 à 09:00, heure locale de La Réunion.
 **Étapes :**
 1. Thomas effectue une authentification valide.
 2. Vérifier qu'il accède normalement à son espace.
-3. Julien consulte la gestion des comptes.
+3. Vérifier la donnée persistée de dernière connexion de Thomas.
 
 **Résultat attendu :**
 - La connexion réussit.
@@ -104,7 +120,7 @@ Date de référence : 15/09/2026 à 09:00, heure locale de La Réunion.
 
 **Étapes :**
 1. Thomas effectue une tentative d'authentification invalide.
-2. Julien consulte la date de dernière connexion de Thomas.
+2. Vérifier la donnée persistée de dernière connexion de Thomas.
 
 **Résultat attendu :**
 - L'authentification échoue.
@@ -144,7 +160,7 @@ Date de référence : 15/09/2026 à 09:00, heure locale de La Réunion.
 
 **Étapes :**
 1. Paul tente de se connecter.
-2. Julien consulte sa dernière connexion.
+2. Vérifier la donnée persistée de dernière connexion de Paul.
 
 **Résultat attendu :**
 - L'authentification de Paul est refusée.
@@ -189,7 +205,7 @@ Date de référence : 15/09/2026 à 09:00, heure locale de La Réunion.
 2. Vérifier sa dernière connexion avant le changement obligatoire.
 3. Soumettre un mot de passe conforme à 09:05.
 4. Vérifier l'accès normal à son espace.
-5. Consulter sa dernière connexion.
+5. Vérifier la donnée persistée de dernière connexion de Marc.
 
 **Résultat attendu :**
 - Avant la fin du changement obligatoire, la dernière connexion n'est pas renseignée.

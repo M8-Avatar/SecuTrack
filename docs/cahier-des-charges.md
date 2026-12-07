@@ -179,7 +179,7 @@ Source : CR-03/Q57, CR-03/Q65, CR-03/Q66.
 | REQ-014 | Permettre aux administrateurs de gérer les départs et de réactiver explicitement les comptes existants, sans rétablissement automatique des anciens droits ou des anciennes assignations. | Must | V1 | Arbitré au CR-03 ; découle de R-09, R-10, R-11 et R-22. | Julien | CR-02/Q27, CR-02/Q30, CR-02/Q54, CR-03/Q57, CR-03/Q64, CR-03/Q66 |
 | REQ-015 | Réassigner les actions actives d'un bénévole sortant en conservant la trace de l'ancien assigné. | Must | V1 | Arbitré au CR-03, conjointement à la désactivation ; découle de R-14. | Julien | CR-02/Q55, CR-03/Q57 |
 | REQ-016 | Permettre la reprise de la main administrative en cas de double départ, sans compte de secours permanent ni accès ouvert en temps normal. La solution est à spécifier dans une décision d'architecture. | Must | V1.1 | Reportable après janvier, mais disponible avant l'assemblée générale de fin juin 2027 ; couvre R-15 et R-16. | Julien | CR-02/Q26, CR-02/Q50, CR-02/Q53, CR-03/Q57, CR-03/Q66 |
-| REQ-017 | Afficher la date de dernière connexion dans la gestion des comptes. | Should | Ultérieure | Report autorisé sans échéance. | Julien | CR-02/Q42, CR-03/Q57 |
+| REQ-017 | Enregistrer la date de dernière connexion dès la première mise en service. Permettre ultérieurement aux administrateurs de la consulter dans la gestion des comptes afin de repérer les bénévoles qui n'ouvrent jamais l'outil. | Must pour la collecte ; Should pour l'affichage | V1 pour la collecte ; Ultérieure pour l'affichage | L'affichage peut être reporté sans échéance imposée. La collecte anticipée est nécessaire pour disposer d'une information exploitable lors de sa livraison. | Julien | CR-02/Q42, CR-03/Q57, déduit |
 
 ## 10. Exigences non fonctionnelles
 

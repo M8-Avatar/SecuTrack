@@ -100,7 +100,7 @@ Les informations relatives aux risques ne doivent pas être retournées aux cont
 **Résultat attendu :**
 - A apparaît dans la section « En retard ».
 - B apparaît dans la section « Aujourd'hui ».
-- C apparaît dans la section « Cette semaine ».
+- C apparaît dans la section « 7 jours suivants ».
 - D et E ne figurent pas dans ces sections.
 - F n'est pas accessible à Thomas.
 - Le libellé de chaque action et celui de son actif sont lisibles.
@@ -150,7 +150,7 @@ Les informations relatives aux risques ne doivent pas être retournées aux cont
 - A et C passent au statut DONE.
 - La réussite de chaque opération est identifiable.
 - A disparaît de la section « En retard ».
-- C disparaît de la section « Cette semaine ».
+- C disparaît de la section « 7 jours suivants ».
 - A et C restent identifiables comme terminées dans la liste.
 - Les changements effectifs sont enregistrés dans leurs historiques.
 
@@ -323,7 +323,7 @@ Les informations relatives aux risques ne doivent pas être retournées aux cont
 
 **Scénario source :** périmètre du parcours mobile.
 
-**Données d'entrée :** Thomas authentifié sur un smartphone de 390 pixels CSS ; actions B, C et E ; commentaires de l'action C.
+**Données d'entrée :** Thomas authentifié sur un smartphone, en configurations de 320 et 390 pixels CSS ; actions B, C et E ; commentaires de l'action C. Le jeu de données est réinitialisé entre les deux configurations.
 
 **Étapes :**
 1. Commencer l'action B, puis l'interrompre.

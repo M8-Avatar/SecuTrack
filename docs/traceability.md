@@ -22,8 +22,8 @@
 | SPEC-RISK-02 | REQ-002 | CASE-RISK-04 | 0 | 0 |
 | SPEC-RISK-03 | REQ-002 | CASE-RISK-02 CASE-RISK-03 | 0 | 0 |
 | SPEC-RISK-04 | REQ-020 | CASE-RISK-05 | 0 | 1 |
-| SPEC-UI-01 | REQ-012 | CASE-UI-01 | 0 | 1 |
-| SPEC-UI-02 | REQ-019 | CASE-UI-02 | 0 | 1 |
+| SPEC-UI-01 | REQ-012 | CASE-UI-01 | 0 | 2 |
+| SPEC-UI-02 | REQ-019 | CASE-UI-02 | 0 | 2 |
 
 ## Couverture de conception (ADR)
 

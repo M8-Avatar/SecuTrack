@@ -14,13 +14,13 @@ Le rôle « consultation seule » est hors périmètre V1 (CR-01/Q16).
 
 - ✓ = autorisé, sous réserve d'une authentification valide et des règles métier applicables.
 - ✗ = interdit ; le serveur refuse l'opération et ne transmet aucune donnée non autorisée.
-- △ = autorisé sous conditions, précisées dans la colonne Restrictions. Pour le contributeur, △ signifie que l'opération est autorisée uniquement sur les ressources actuellement accessibles.
+- △ = autorisé sous conditions, précisées dans la colonne Restrictions. Pour le contributeur, △ signifie que l'opération est autorisée uniquement sur les actions qui lui sont actuellement assignées et pour lesquelles il dispose d'une autorisation d'accès valide.
 
 La colonne Version distingue les permissions disponibles en V1 (janvier 2027), en V1.1 (avant l'assemblée générale de fin juin 2027) ou dans une version ultérieure. Une permission ✗ reste refusée dans toutes les versions.
 
 Les permissions du tableau supposent un compte actif ayant terminé son parcours d'initialisation du mot de passe.
 
-Les permissions sont déterminées à partir de l'identité authentifiée, du rôle actuel, de l'état actuel du compte et, lorsque nécessaire, de l'assignation actuelle de la ressource.
+Les permissions sont déterminées à partir de l'identité authentifiée, du rôle actuel, de l'état actuel du compte et, lorsque nécessaire, de l'assignation actuelle de la ressource et de la validité de l'autorisation d'accès.
 
 La désactivation d'un compte entraîne la perte de tous ses droits d'accès, indépendamment du rôle précédemment détenu.
 
@@ -79,14 +79,14 @@ La désactivation d'un compte entraîne la perte de tous ses droits d'accès, in
 | Modifier le contenu d'une action | ✓ | ✗ | Fonctionnalité administrative | REQ-005, SPEC-ACTION-01 | V1 |
 | Réassigner une action active | ✓ | ✗ | Nouvel assigné actif | REQ-015, SPEC-ACTION-01 | V1 |
 | Consulter toutes les actions | ✓ | ✗ | Vue administrative | R-03 | V1 |
-| Consulter ses actions assignées | ✓ | △ | Assignation actuelle pour le contributeur | REQ-005, SPEC-ACTION-01 | V1 |
-| Consulter le libellé de l'actif associé à une action | ✓ | △ | Assignation actuelle pour le contributeur | REQ-005, CR-02/Q43 | V1 |
+| Consulter ses actions assignées | ✓ | △ | Assignation actuelle et autorisation valide pour le contributeur | REQ-005, SPEC-ACTION-01 | V1 |
+| Consulter le libellé de l'actif associé à une action | ✓ | △ | Assignation actuelle et autorisation valide pour le contributeur | REQ-005, CR-02/Q43 | V1 |
 | Consulter les informations du risque traité par une action | ✓ | ✗ | Fonctionnalité administrative | R-03, CR-02/Q43 | V1 |
-| Commencer une action (TODO → IN_PROGRESS) | ✓ | △ | Assignation actuelle pour le contributeur | R-19, SPEC-ACTION-01 | V1 |
-| Interrompre une action (IN_PROGRESS → TODO) | ✓ | △ | Assignation actuelle pour le contributeur ; commentaire facultatif | R-19, SPEC-ACTION-01 | V1 |
-| Terminer une action (TODO ou IN_PROGRESS → DONE) | ✓ | △ | Assignation actuelle pour le contributeur ; date de clôture enregistrée | R-19, R-23, SPEC-ACTION-01 | V1 |
+| Commencer une action (TODO → IN_PROGRESS) | ✓ | △ | Assignation actuelle et autorisation valide pour le contributeur | R-19, SPEC-ACTION-01 | V1 |
+| Interrompre une action (IN_PROGRESS → TODO) | ✓ | △ | Assignation actuelle et autorisation valide pour le contributeur ; commentaire facultatif | R-19, SPEC-ACTION-01 | V1 |
+| Terminer une action (TODO ou IN_PROGRESS → DONE) | ✓ | △ | Assignation actuelle et autorisation valide pour le contributeur ; date de clôture enregistrée | R-19, R-23, SPEC-ACTION-01 | V1 |
 | Rouvrir une action terminée | ✓ | ✗ | Réservé aux administrateurs ; date de clôture courante effacée | R-19, SPEC-ACTION-01 | V1 |
-| Ajouter un commentaire partagé | ✓ | △ | Assignation actuelle pour le contributeur | REQ-021, SPEC-ACTION-04 | V1 |
+| Ajouter un commentaire partagé | ✓ | △ | Assignation actuelle et autorisation valide pour le contributeur | REQ-021, SPEC-ACTION-04 | V1 |
 | Ajouter un commentaire réservé au bureau | ✓ | ✗ | Case « Réservé au bureau » décochée par défaut | R-20, SPEC-ACTION-04 | V1 |
 | Consulter les commentaires partagés | ✓ | △ | Assignation actuelle, y compris les commentaires des précédents assignés | R-20, SPEC-ACTION-04 | V1 |
 | Consulter les commentaires réservés au bureau | ✓ | ✗ | Ni contenu, ni identifiant, ni métadonnée transmis au contributeur | R-20, SPEC-ACTION-04 | V1 |
@@ -165,7 +165,13 @@ L'état actif du compte est vérifié à chaque requête protégée.
 
 Les permissions correspondent au rôle actuel, et non uniquement au rôle détenu lors de la connexion.
 
-Pour un contributeur, l'accès aux actions est restreint à celles dont il est actuellement l'assigné.
+Le contributeur ne peut accéder qu'aux actions qui lui sont actuellement assignées et pour lesquelles il dispose d'une autorisation d'accès valide.
+
+La seule présence de son identité comme assigné ne suffit pas à rétablir un droit d'accès après réactivation.
+
+Cette restriction s'applique à la liste, au détail, aux modifications de statut, aux commentaires et à la consultation ultérieure de l'historique.
+
+Le mécanisme technique permettant de distinguer l'attribution historique du droit courant sera défini lors de la conception du modèle de données (#24).
 
 Les restrictions concernent aussi bien la consultation que les opérations de modification du statut et d'ajout de commentaire.
 
@@ -173,7 +179,7 @@ La restriction ne repose jamais uniquement sur le masquage d'un écran, d'un bou
 
 Lorsque le serveur ne peut pas vérifier les droits actuels, l'opération protégée est refusée.
 
-**Références :** R-03, REQ-102, SPEC-AUTH-03, CASE-AUTH-02, SPEC-ACTION-01.
+**Références :** R-03, R-22, REQ-102, CR-03/Q64, SPEC-AUTH-03, SPEC-AUTH-05, CASE-AUTH-02, SPEC-ACTION-01.
 
 ### Sécurité de l'authentification
 

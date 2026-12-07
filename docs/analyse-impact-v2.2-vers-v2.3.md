@@ -51,6 +51,9 @@ Fonctionnalités indispensables au fonctionnement quotidien,
 Les commentaires autorisés et les dates de clôture sont
 disponibles dès cette version.
 
+La date de dernière connexion est collectée dès cette
+version ; seul son affichage est reporté.
+
 ### V1.1 — Avant l'assemblée générale de fin juin 2027
 
 - Reprise de la main administrative.
@@ -97,6 +100,10 @@ Réviser la stratégie « log d'abord » d'ADR-003.
 
 Étudier et formaliser l'outbox transactionnelle afin de
 conserver une trace durable des opérations métier effectives.
+
+L'étude (#21) devra explicitement évaluer ses contraintes
+de coût, de supervision et de restauration au regard
+du budget mensuel de 12 euros.
 
 ### Réactivation
 
@@ -155,6 +162,11 @@ La date exacte de l'assemblée générale reste à confirmer.
 
 Le traitement des actions éventuellement archivées dans
 les futurs bilans devra être précisé en conception.
+
+La réponse de l'API à une demande de transition vers le
+statut déjà détenu (refus ou réponse sans modification)
+sera arrêtée en conception ; les garanties métier restent
+inchangées : aucune modification ni aucun événement effectif.
 
 ## 9. Traçabilité prévisionnelle
 

@@ -63,7 +63,7 @@ L'action A est donc en retard.
 
 ### Liste volumineuse
 
-Pour TC-05 et TC-09, la liste des actions est complétée par des actions fictives, de sorte que la vue filtrée « actions de Thomas » occupe trois pages à l'écran.
+Pour TC-05 et TC-09, la liste des actions est complétée par des actions fictives, de sorte que la vue filtrée « actions de Thomas » produise plusieurs pages A4 à l'impression et, si la liste comporte une pagination à l'écran, plusieurs pages à l'écran.
 
 ## TC-01 — Impression du tableau de bord
 
@@ -148,18 +148,22 @@ Pour TC-05 et TC-09, la liste des actions est complétée par des actions fictiv
 
 **Scénario source :** SC-05.
 
-**Préparation :** liste volumineuse, filtrée sur les actions de Thomas, répartie sur trois pages à l'écran et nécessitant plusieurs pages A4.
+**Préparation :** liste volumineuse, filtrée sur les actions de Thomas, nécessitant plusieurs pages A4.
+
+Si la liste comporte une pagination à l'écran, consulter une page intermédiaire avant de déclencher l'impression.
+
+En l'absence de pagination à l'écran, utiliser une liste filtrée suffisamment volumineuse pour produire plusieurs pages physiques lors de l'impression.
 
 **Étapes :**
-1. Afficher la première page de la liste à l'écran.
+1. Afficher la liste filtrée à l'écran.
 2. Ouvrir l'aperçu avant impression.
 3. Consulter l'ensemble des pages produites.
 4. Comparer les lignes imprimées avec l'ensemble des lignes filtrées.
 
 **Résultat attendu :**
 - Le contenu se répartit sur plusieurs pages papier.
-- Toutes les lignes filtrées des trois pages d'écran sont présentes.
-- Aucune ligne n'est omise ni imprimée en double.
+- Chaque action correspondant aux filtres apparaît exactement une fois.
+- Aucune action correspondant aux filtres n'est omise.
 - Les informations restent identifiables après les changements de page.
 - Aucune donnée essentielle n'est rendue illisible par la pagination.
 
@@ -236,16 +240,22 @@ Pour TC-05 et TC-09, la liste des actions est complétée par des actions fictiv
 
 **Préparation :** liste volumineuse, permettant un filtrage des actions.
 
+Si la liste comporte une pagination à l'écran, consulter une page intermédiaire avant de déclencher l'impression.
+
+En l'absence de pagination à l'écran, utiliser une liste filtrée suffisamment volumineuse pour produire plusieurs pages physiques lors de l'impression.
+
 **Étapes :**
 1. Appliquer le filtre « actions de Thomas ».
-2. Consulter la deuxième page de résultats à l'écran.
+2. Si la liste est paginée à l'écran, consulter une page intermédiaire.
 3. Ouvrir l'aperçu avant impression.
 4. Comparer les actions imprimées avec l'ensemble des actions filtrées.
 
 **Résultat attendu :**
 - Les filtres appliqués sont respectés.
 - Les actions exclues par le filtre ne sont pas ajoutées.
-- Toutes les actions filtrées sont présentes, y compris celles des pages d'écran non consultées.
+- Toutes les actions filtrées sont présentes, y compris celles des éventuelles pages d'écran non consultées.
+- Chaque action correspondant aux filtres apparaît exactement une fois.
+- Aucune action correspondant aux filtres n'est omise.
 - L'impression ne devient pas un export exhaustif de la liste non filtrée.
 
 **Résultat obtenu :** à remplir à l'exécution.

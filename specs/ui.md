@@ -125,13 +125,13 @@ Si un changement obligatoire de mot de passe est requis, celui-ci doit égalemen
 **Given** un contributeur utilise SecuTrack depuis son smartphone
 **When** il consulte ses actions ou demande une opération métier
 **Then** les mêmes règles d'autorisation que sur ordinateur sont appliquées
-**And** seules les actions actuellement assignées au contributeur sont accessibles
+**And** seules les actions actuellement assignées au contributeur, pour lesquelles il dispose d'une autorisation d'accès valide, sont accessibles
 **And** aucune information relative aux risques traités ne lui est transmise
 **And** les fonctionnalités administratives ne lui sont pas accessibles.
 
 L'adaptation mobile ne constitue pas un mécanisme de sécurité distinct. Les contrôles restent effectués côté serveur.
 
-**Source :** CR-02/Q38, CR-02/Q43, R-03, CT-02.
+**Source :** CR-02/Q38, CR-02/Q43, CR-03/Q64, R-03, CT-02.
 
 #### SC-07 — Lisibilité du parcours mobile
 
@@ -278,7 +278,7 @@ Il n'est pas possible d'empêcher un administrateur autorisé de réaliser une c
 **And** le résumé synthétique tient sur une page A4
 **And** la présentation est lisible sur papier.
 
-**Source :** CR-02/Q46.
+**Source :** CR-02/Q46, CR-03/Q65.
 
 #### SC-02 — Impression de la cartographie des actifs
 
@@ -290,7 +290,7 @@ Il n'est pas possible d'empêcher un administrateur autorisé de réaliser une c
 **And** aucune description détaillée des risques n'est présente
 **And** les informations essentielles ne sont pas masquées ou tronquées par la présentation d'impression.
 
-**Source :** CR-02/Q46.
+**Source :** CR-02/Q46, CR-03/Q65.
 **Justification :** adapter l'impression aux informations métier de la cartographie.
 
 #### SC-03 — Impression de la liste des actions

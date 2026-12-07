@@ -432,13 +432,21 @@ Les ressources concernées comprennent notamment la cartographie globale des act
 
 **Given** un contributeur actif et authentifié
 **When** il consulte ou modifie une action
-**Then** le serveur vérifie que l'action lui est actuellement assignée
+**Then** le serveur vérifie que l'action lui est actuellement assignée et qu'il dispose d'une autorisation d'accès valide
 **And** seules les opérations autorisées par les spécifications du domaine ACTION sont accessibles
 **And** les informations relatives au risque traité ne lui sont pas transmises.
 
 Une session valide ne permet pas d'accéder à une action appartenant à un autre contributeur.
 
-**Source :** CR-01/Q05, CR-02/Q43, CR-02/Q56, R-03.
+Le contributeur ne peut accéder qu'aux actions qui lui sont actuellement assignées et pour lesquelles il dispose d'une autorisation d'accès valide.
+
+La seule présence de son identité comme assigné ne suffit pas à rétablir un droit d'accès après réactivation.
+
+Cette restriction s'applique à la liste, au détail, aux modifications de statut, aux commentaires et à la consultation ultérieure de l'historique.
+
+Le mécanisme technique permettant de distinguer l'attribution historique du droit courant sera défini lors de la conception du modèle de données (#24).
+
+**Source :** CR-01/Q05, CR-02/Q43, CR-02/Q56, CR-03/Q64, R-03.
 
 #### SC-07 — Refus de connexion d'un compte désactivé
 
@@ -495,7 +503,7 @@ S'il conserve un compte actif, ses éventuels accès contributeur restent limit�
 - Le serveur ne fait pas confiance à un identifiant utilisateur ou à un rôle simplement fourni par le client.
 - L'état actif du compte est vérifié à chaque requête protégée.
 - Les permissions correspondent au rôle actuel.
-- L'assignation actuelle est vérifiée pour les ressources soumises au cloisonnement des contributeurs.
+- L'assignation actuelle et la validité de l'autorisation d'accès sont vérifiées pour les ressources soumises au cloisonnement des contributeurs.
 - Les restrictions s'appliquent aux lectures comme aux modifications.
 - Les contrôles réalisés dans l'interface ne remplacent jamais les contrôles côté serveur.
 - En cas d'impossibilité de vérifier les droits actuels de l'utilisateur, l'opération protégée est refusée.
@@ -1128,7 +1136,7 @@ QO-05 du cahier des charges est fermée (CR-03/Q58) : les événements de compte
 ## SPEC-AUTH-07 — Date de dernière connexion
 
 **Version :** 2.3
-**Version cible :** ultérieure
+**Version cible :** V1 pour la collecte ; ultérieure pour l'affichage.
 
 **Exigences couvertes :**
 - REQ-017
@@ -1143,9 +1151,17 @@ La date de dernière connexion permet aux administrateurs de disposer d'un indic
 
 Cette donnée ne constitue pas un historique exhaustif des connexions ni un suivi détaillé de l'activité de l'utilisateur.
 
-Lors du CR-03, le client a autorisé le report de cette fonctionnalité sans échéance (CR-03/Q57) : sa version cible est ultérieure, son contenu fonctionnel est inchangé. Si la date de dernière connexion n'est pas collectée dès janvier, il faudra distinguer « information non collectée » de « utilisateur jamais connecté » lors de l'introduction de cette fonctionnalité.
+Lors du CR-03, le client a autorisé le report de l'affichage sans échéance (CR-03/Q57).
 
-L'exigence associée est de priorité Should dans le cahier des charges, avec une version cible ultérieure ; QO-04 est fermée (CR-03/Q57).
+La date de dernière connexion est enregistrée dès la V1, à l'issue de chaque authentification complète réussie.
+
+Seule sa restitution dans les interfaces administratives est reportée à une version ultérieure.
+
+La collecte anticipée constitue une décision de conception déduite de CR-02/Q42 et CR-03/Q57.
+
+Elle permet de disposer d'informations exploitables lors de la livraison ultérieure de l'affichage.
+
+L'exigence associée est de priorité Must pour la collecte et Should pour l'affichage dans le cahier des charges ; QO-04 est fermée (CR-03/Q57).
 
 ### Définitions
 
@@ -1166,6 +1182,7 @@ La dernière connexion est une donnée distincte de la date de création du comp
 
 **Source :** déduit — CR-02/Q42.
 **Justification :** permettre de distinguer les utilisateurs n'ayant jamais utilisé l'application.
+**Version cible :** V1 pour l'absence de date enregistrée ; ultérieure pour l'affichage.
 
 #### SC-02 — Enregistrement d'une connexion réussie
 
@@ -1205,6 +1222,7 @@ La dernière connexion est une donnée distincte de la date de création du comp
 **And** les dates sont présentées dans le fuseau horaire local de l'association.
 
 **Source :** CR-02/Q42.
+**Version cible :** ultérieure.
 
 #### SC-06 — Connexion d'un utilisateur désactivé
 

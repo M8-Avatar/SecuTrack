@@ -72,7 +72,7 @@ Sauf indication contraire, aucune modification d'échéance, réassignation ou r
 
 **Résultat obtenu :** à remplir à l'exécution.
 
-## TC-02 — Marquage automatique à J+1
+## TC-02 — Marquage automatique le lendemain de l'échéance
 
 **Scénario source :** SC-01
 

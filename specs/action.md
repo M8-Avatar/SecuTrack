@@ -98,7 +98,7 @@ Les transitions accessibles au contributeur ont été validées lors du CR-03 (C
 
 **Given** un contributeur actif assigné à une ou plusieurs actions
 **When** il consulte sa liste d'actions ou le détail d'une tâche
-**Then** il ne voit que les actions qui lui sont actuellement assignées
+**Then** il ne voit que les actions qui lui sont actuellement assignées et pour lesquelles il dispose d'une autorisation d'accès valide
 **And** chaque action affiche le libellé de l'actif concerné
 **And** aucune information relative au risque traité ne lui est transmise
 **And** la liste globale des risques et des actifs n'est pas accessible
@@ -106,7 +106,15 @@ Les transitions accessibles au contributeur ont été validées lors du CR-03 (C
 **And** il peut consulter et ajouter des commentaires selon les règles de SPEC-ACTION-04
 **And** il ne peut pas modifier le contenu de ses tâches.
 
-**Source :** CR-01/Q05, CR-01/Q07, CR-02/Q43, CR-02/Q44, CR-03/Q60, CR-03/Q62, R-03, CT-02.
+Le contributeur ne peut accéder qu'aux actions qui lui sont actuellement assignées et pour lesquelles il dispose d'une autorisation d'accès valide.
+
+La seule présence de son identité comme assigné ne suffit pas à rétablir un droit d'accès après réactivation.
+
+Cette restriction s'applique à la liste, au détail, aux modifications de statut, aux commentaires et à la consultation ultérieure de l'historique.
+
+Le mécanisme technique permettant de distinguer l'attribution historique du droit courant sera défini lors de la conception du modèle de données (#24).
+
+**Source :** CR-01/Q05, CR-01/Q07, CR-02/Q43, CR-02/Q44, CR-03/Q60, CR-03/Q62, CR-03/Q64, R-03, CT-02.
 
 #### SC-03 — Le contributeur coche une action
 
@@ -165,7 +173,7 @@ Les transitions TODO → IN_PROGRESS et IN_PROGRESS → TODO ne sont plus refus�
 **And** aucune donnée relative à cette action n'est retournée
 **And** aucune modification ni aucun événement métier de modification ne sont enregistrés.
 
-Les contrôles sont appliqués côté serveur à partir de l'identité authentifiée et de l'assignation actuelle. Une restriction uniquement graphique ne constitue pas une protection suffisante.
+Les contrôles sont appliqués côté serveur à partir de l'identité authentifiée, de l'assignation actuelle et de la validité de l'autorisation d'accès. Une restriction uniquement graphique ne constitue pas une protection suffisante.
 
 **Source :** CR-01/Q05, CR-02/Q38, CR-02/Q43, CR-02/Q44, CR-03/Q60, R-03, CT-02.
 
@@ -295,17 +303,17 @@ Aucune notification n'est envoyée par e-mail. Toutes les notifications sont vis
 - **Échéance** : date à laquelle l'action doit être terminée. L'échéance est une **date sans heure** (`dueDate` de type `DATE` dans le schéma Prisma et le MLD). Elle est obligatoire.
 - **Assigné** : utilisateur responsable de l'action. L'assigné est obligatoire.
 - **Action active** : action au statut TODO ou IN_PROGRESS.
-- **Jour même (J-0)** : la date du jour est égale à l'échéance, et l'action est active.
-- **7 jours suivants (J-1 à J-7)** : l'échéance est comprise entre demain et dans sept jours inclus, et l'action est active. Ce libellé remplace « Cette semaine » : il ne s'agit pas d'une semaine civile.
-- **Aujourd'hui et 7 jours suivants (vue administrateur)** : l'échéance est comprise entre la date du jour et dans sept jours inclus, et l'action est active.
-- **En retard (J+1 et au-delà)** : l'échéance est strictement antérieure à la date du jour, et l'action est active.
-- **Échéance éloignée** : l'échéance d'une action active est située au-delà des sept prochains jours. L'action reste accessible dans la liste des actions, mais n'appartient à aucune des trois sections d'échéances.
+J désigne la date du jour dans le fuseau horaire Indian/Reunion. Les sections suivantes ne concernent que les actions actives.
 
-La date du jour est évaluée dans le fuseau horaire local de l'association.
+- **Aujourd'hui** : échéance égale à J.
+- **7 jours suivants** : échéance comprise entre J+1 et J+7 inclus. Ce libellé remplace « Cette semaine » : il ne s'agit pas d'une semaine civile.
+- **Aujourd'hui et 7 jours suivants (vue administrateur)** : échéance comprise entre J et J+7 inclus.
+- **En retard** : échéance strictement antérieure à J.
+- **Échéance éloignée** : échéance strictement postérieure à J+7. L'action reste accessible dans la liste des actions, mais n'appartient à aucune des sections d'échéances.
 
 ### Scénarios
 
-#### SC-01 — Marquage automatique du retard à J+1
+#### SC-01 — Marquage automatique du retard le lendemain de l'échéance
 
 **Given** une action active dont l'échéance est fixée au 15 décembre 2026
 **When** le système atteint le 16 décembre 2026 à 00:00 (heure locale de l'association)
@@ -753,7 +761,7 @@ L'immuabilité fonctionnelle du journal ne signifie pas une conservation illimit
 - **Plusieurs modifications successives d'échéance :** chaque modification constitue un événement distinct. Les retards sont reconstitués à partir des périodes pendant lesquelles l'action était réellement active et en retard.
 - **Modification d'échéance ne mettant pas fin à un retard :** aucun nouveau passage en retard n'est généré si l'action reste continuellement en retard.
 - **Réassignations successives :** chaque réassignation constitue un événement distinct. Le responsable historique reste celui en vigueur à l'instant considéré.
-- **Nouveau contributeur assigné :** il peut consulter les événements métier autorisés antérieurs à son assignation, sans information relative aux risques ni aux points faibles du club. Déduit — CR-02/Q43, CR-02/Q56.
+- **Nouveau contributeur assigné (version ultérieure, REQ-018) :** il peut consulter les événements métier autorisés antérieurs à son assignation, sans information relative aux risques ni aux points faibles du club. Déduit — CR-02/Q43, CR-02/Q56.
 - **Ancien assigné :** il ne peut plus consulter l'historique dès que l'action est réassignée à un autre utilisateur, même si son compte reste actif.
 - **Contributeur désactivé :** aucun historique ne lui est accessible.
 
