@@ -91,19 +91,29 @@ adr_rows=$(
     [ -e "$f" ] || continue
     id=$(basename "$f" | grep -oE '^ADR-[0-9]{3}')
     [ "$id" = "ADR-000" ] && continue
-    statut=$(grep -m1 -E '^\*\*Statut ?:\*\*' "$f" | sed -E 's/^\*\*Statut ?:\*\* *//' | tr 'A-ZÉ' 'a-zé')
+    # Statut normalisé (minuscules, espaces réduits), puis comparé strictement :
+    # « accepté sous réserve » ou « acceptée » ne valent pas « accepté ».
+    statut=$(grep -m1 -E '^\*\*Statut ?:\*\*' "$f" \
+      | sed -E 's/^\*\*Statut ?:\*\*//; s/É/é/g; s/[[:space:]]+/ /g; s/^ //; s/ $//' \
+      | tr 'A-Z' 'a-z')
     case "$statut" in
-      accept*) st="accepté" ;;
-      rempla*) st="remplacé" ;;
-      propos*) st="proposé" ;;
-      *)       st="inconnu" ;;
+      "accepté")                   st="accepté" ;;
+      "proposé")                   st="proposé" ;;
+      "remplacé"|"remplacé par "*) st="remplacé" ;;
+      *)                           st="inconnu" ;;
     esac
     reqs=$(grep -E '^\*\*Exigences couvertes ?:\*\*' "$f" | grep -oE 'REQ-[0-9]{3}' | sort -u | paste -sd' ' -)
-    printf '%s\t%s\t%s\n' "$id" "$st" "$reqs"
+    printf '%s\t%s\t%s\t%s\n' "$id" "$st" "${reqs:--}" "${statut:--}"
   done
 )
-adr_accepted_reqs=$(printf '%s\n' "$adr_rows" | awk -F'\t' '$2 == "accepté" { print $3 }' | tr ' ' '\n' | grep . | sort -u)
-adr_proposed_reqs=$(printf '%s\n' "$adr_rows" | awk -F'\t' '$2 == "proposé" { print $3 }' | tr ' ' '\n' | grep . | sort -u)
+while IFS="$(printf '\t')" read -r id st _ raw; do
+  [ "$st" = "inconnu" ] && [ "$raw" = "-" ] && raw="vide"
+  [ "$st" = "inconnu" ] && warn "$id a un statut non reconnu (« $raw ») : attendu proposé, accepté ou remplacé par ADR-nnn"
+done <<EOF_ADR
+$adr_rows
+EOF_ADR
+adr_accepted_reqs=$(printf '%s\n' "$adr_rows" | awk -F'\t' '$2 == "accepté" { print $3 }' | tr ' ' '\n' | grep -E '^REQ-' | sort -u)
+adr_proposed_reqs=$(printf '%s\n' "$adr_rows" | awk -F'\t' '$2 == "proposé" { print $3 }' | tr ' ' '\n' | grep -E '^REQ-' | sort -u)
 
 # --- Matrice ----------------------------------------------------------------
 specs=$(grep -rhoE "$RX_SPEC" specs 2>/dev/null | sort -u)
@@ -149,9 +159,10 @@ specs=$(grep -rhoE "$RX_SPEC" specs 2>/dev/null | sort -u)
     echo
     echo "| ADR | Statut | Exigences couvertes |"
     echo "|---|---|---|"
-    printf '%s\n' "$adr_rows" | while IFS='	' read -r id st reqs; do
+    printf '%s\n' "$adr_rows" | while IFS="$(printf '\t')" read -r id st reqs _; do
       [ -z "$id" ] && continue
-      printf '| %s | %s | %s |\n' "$id" "$st" "${reqs:-—}"
+      [ "$reqs" = "-" ] && reqs="—"
+      printf '| %s | %s | %s |\n' "$id" "$st" "$reqs"
     done
   fi
 } > "$OUT"
