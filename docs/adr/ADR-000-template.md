@@ -3,6 +3,7 @@
 **Statut :** proposé | accepté | remplacé par ADR-0xx
 **Date :** …
 **Décidé par :** …
+**Exigences couvertes :** REQ-nnn, … (ligne à supprimer si l'ADR ne couvre aucune exigence ; seul un ADR « accepté » couvre)
 
 Un ADR conserve la trace d'une décision et de ses raisons : *voilà ce que nous
 avons décidé, et pourquoi*. Il ne se réécrit pas quand on change d'avis — on en
