@@ -2,7 +2,7 @@
 
 **Spec couverte :** SPEC-UI-01
 **Exigences :** REQ-012
-**Version :** 2.2
+**Version :** 2.3
 
 ## Conditions d'exécution
 
@@ -12,7 +12,10 @@ Les configurations de référence sont :
 
 - smartphone compact : largeur de 320 pixels CSS ;
 - smartphone courant : largeur de 390 pixels CSS ;
+- zoom à 400 % à partir d'une largeur initiale de 1 280 pixels CSS ;
 - orientation portrait.
+
+La largeur de 320 pixels CSS et le zoom à 400 % correspondent au critère WCAG 1.4.10 « Redistribution » et au critère RGAA 10.11.
 
 Les vérifications sont réalisées avec une émulation mobile et complétées par un parcours sur un smartphone physique.
 
@@ -49,6 +52,13 @@ Les utilisateurs actifs ont terminé leur parcours d'initialisation du mot de pa
 | F | Vérifier les postes | PC bureau | 15/09/2026 | TODO | Marc |
 
 Chaque action est rattachée à un risque dans le modèle de données.
+
+### Commentaires
+
+| Action | Auteur | Visibilité | Contenu |
+|---|---|---|---|
+| C | Julien | Partagé | « Les badges sont dans le tiroir du bureau. » |
+| C | Julien | Réservé au bureau | « Vérifier si Marc a encore un double des clés. » |
 
 Les informations relatives aux risques ne doivent pas être retournées aux contributeurs.
 
@@ -196,7 +206,7 @@ Les informations relatives aux risques ne doivent pas être retournées aux cont
 
 **Scénario source :** SC-07.
 
-**Données d'entrée :** configurations de 320 et 390 pixels CSS.
+**Données d'entrée :** configurations de 320 et 390 pixels CSS, puis zoom à 400 % à partir d'une largeur de 1 280 pixels CSS.
 
 **Étapes :**
 1. Parcourir les écrans de connexion, première page, liste et détail des actions.
@@ -209,6 +219,9 @@ Les informations relatives aux risques ne doivent pas être retournées aux cont
 - Aucun chevauchement ne rend une commande inaccessible.
 - Aucun survol à la souris n'est nécessaire pour effectuer le parcours principal.
 - Les informations métier nécessaires restent lisibles.
+- Les échéances et retards restent compréhensibles sans dépendre uniquement de la couleur.
+
+**Référence :** WCAG 1.4.10, RGAA 10.11, CR-02/Q41, CT-06.
 
 **Résultat obtenu :** à remplir à l'exécution.
 
@@ -303,5 +316,28 @@ Les informations relatives aux risques ne doivent pas être retournées aux cont
 - Thomas perd immédiatement l'accès aux ressources protégées après sa désactivation.
 - Aucune donnée protégée n'est retournée.
 - Les restrictions sont identiques à celles appliquées sur ordinateur.
+
+**Résultat obtenu :** à remplir à l'exécution.
+
+## TC-13 — Transitions et commentaires depuis un smartphone
+
+**Scénario source :** périmètre du parcours mobile.
+
+**Données d'entrée :** Thomas authentifié sur un smartphone de 390 pixels CSS ; actions B, C et E ; commentaires de l'action C.
+
+**Étapes :**
+1. Commencer l'action B, puis l'interrompre.
+2. Consulter le détail de l'action C et ses commentaires.
+3. Rédiger un commentaire sur l'action C.
+4. Consulter l'action E, terminée, et rédiger un commentaire signalant une erreur de clôture.
+5. Demander, par l'API, la réouverture de l'action E.
+
+**Résultat attendu :**
+- B passe de TODO à IN_PROGRESS puis revient à TODO ; les commandes sont utilisables sur écran tactile.
+- Le commentaire partagé de Julien est affiché sur l'action C.
+- Le commentaire réservé au bureau n'est ni affiché ni transmis par l'API, et son existence n'est pas signalée.
+- Le commentaire de Thomas est enregistré comme commentaire partagé.
+- Le signalement sur E est enregistré sans modifier son statut.
+- La réouverture de E est refusée ; E reste DONE.
 
 **Résultat obtenu :** à remplir à l'exécution.
