@@ -2,7 +2,7 @@
 
 **Spec couverte :** SPEC-ACTION-03
 **Exigences :** REQ-006, REQ-015, REQ-018, REQ-102
-**Version :** 2.2
+**Version :** 2.3
 
 ## Conditions d'exécution
 
@@ -112,6 +112,7 @@ Le jeu de données contient :
 ## TC-03 — Consultation de l'historique par le contributeur assigné
 
 **Scénario source :** SC-03.
+**Version de validation :** ultérieure (REQ-018). Ce test n'est pas exigé pour la V1.
 
 **Données d'entrée :**
 - A actuellement assignée à Marc.
@@ -262,7 +263,7 @@ Le jeu de données contient :
 
 **Étapes :**
 1. Julien consulte l'historique de A.
-2. Marc consulte les événements autorisés de cette même action.
+2. Marc consulte les événements autorisés de cette même action (étape de version ultérieure, REQ-018 ; non exigée pour la V1).
 3. Vérifier le document persisté E4.
 
 **Résultat attendu :**
@@ -417,28 +418,26 @@ Le jeu de données contient :
 
 **Résultat obtenu :** à remplir à l'exécution.
 
-## TC-15 — Visibilité provisoire des commentaires libres
+## TC-15 — Transmission des commentaires lors d'une réassignation
 
-**Scénario source :** SC-03 et QO-ACTION-03-01.
+**Scénario source :** SPEC-ACTION-04, SC-04 ; QO-ACTION-03-01 fermée (CR-03/Q62, CR-03/Q66).
 
 **Données d'entrée :**
 - Action A actuellement assignée à Marc.
-- Commentaire ajouté par Thomas avant la réassignation.
-- Commentaire ajouté par Julien.
+- Commentaire partagé ajouté par Thomas avant la réassignation.
+- Commentaire partagé ajouté par Julien.
+- Commentaire réservé au bureau ajouté par Julien.
 - Commentaire ajouté par Marc.
 
 **Étapes :**
-1. Julien consulte l'historique.
-2. Marc consulte l'historique de A.
+1. Julien consulte les commentaires et l'historique de A.
+2. Marc consulte les commentaires de A.
 3. Examiner les données retournées par l'API à Marc.
 
 **Résultat attendu :**
-- Julien peut consulter les trois commentaires.
-- Marc peut consulter son propre commentaire.
-- Les contenus des commentaires de Thomas et de Julien ne sont pas transmis à Marc.
-- Les autres événements métier autorisés restent accessibles.
+- Julien peut consulter les quatre commentaires.
+- Marc peut consulter le commentaire de Thomas, le commentaire partagé de Julien et son propre commentaire.
+- Le commentaire réservé au bureau n'est pas transmis à Marc, ni son contenu, ni son identifiant, ni aucune métadonnée révélant son existence.
 - Aucun contenu relatif aux risques ou aux points faibles du club n'est retourné.
-
-Ce résultat correspond à la règle de confidentialité provisoire définie dans SPEC-ACTION-03. Il devra être réévalué après la réponse du client à QO-ACTION-03-01.
 
 **Résultat obtenu :** à remplir à l'exécution.

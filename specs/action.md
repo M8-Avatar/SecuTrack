@@ -2,11 +2,11 @@
 
 **Domaine :** Assignation, suivi des actions correctives et historique d'audit
 
-**Exigences couvertes :** REQ-004, REQ-005, REQ-006, REQ-007, REQ-011, REQ-015, REQ-018, REQ-102
+**Exigences couvertes :** REQ-004, REQ-005, REQ-006, REQ-007, REQ-011, REQ-015, REQ-018, REQ-021, REQ-022, REQ-102
 
 ## SPEC-ACTION-01 — Création, assignation et gestion des actions
 
-**Version :** 2.2
+**Version :** 2.3
 
 **Exigences couvertes :**
 - REQ-004
@@ -16,7 +16,7 @@
 
 **Règles métier :** R-03, R-05, R-14
 **Contraintes :** CT-02
-**Sources :** CR-01/Q05, CR-01/Q07, CR-01/Q12, CR-02/Q18, CR-02/Q20, CR-02/Q38, CR-02/Q39, CR-02/Q43, CR-02/Q44, CR-02/Q55
+**Sources :** CR-01/Q05, CR-01/Q07, CR-01/Q12, CR-02/Q18, CR-02/Q20, CR-02/Q38, CR-02/Q39, CR-02/Q43, CR-02/Q44, CR-02/Q55, CR-03/Q60, CR-03/Q62, CR-03/Q65
 
 ### Contexte
 
@@ -30,7 +30,7 @@ L'administrateur peut consulter le risque traité et l'actif associé.
 
 Le contributeur ne voit que le libellé de l'actif concerné. Ni le libellé du risque, ni son identifiant, ni sa description, ni son évaluation ne lui sont transmis, y compris dans le détail de l'action et son historique.
 
-Le contributeur peut marquer ses actions comme terminées et ajouter des commentaires. Il ne peut pas modifier leur contenu.
+Le contributeur peut commencer, interrompre ou terminer ses actions et ajouter des commentaires. Il ne peut pas modifier leur contenu.
 
 Les restrictions sont appliquées côté serveur (API), indépendamment des contrôles et des éléments affichés dans l'interface.
 
@@ -59,14 +59,14 @@ Les statuts correspondent à l'énumération ActionStatus du modèle de données
 
 Les transitions autorisées sont les suivantes :
 
-| Transition | Administrateur | Contributeur |
+| Transition | Administrateur | Contributeur assigné |
 |---|---|---|
-| TODO vers IN_PROGRESS | Autorisée | Refusée |
-| TODO vers DONE | Autorisée | Autorisée sur ses propres actions |
-| IN_PROGRESS vers TODO | Autorisée | Refusée |
-| IN_PROGRESS vers DONE | Autorisée | Autorisée sur ses propres actions |
-| DONE vers TODO | Autorisée | Refusée provisoirement |
-| DONE vers IN_PROGRESS | Autorisée | Refusée provisoirement |
+| TODO → IN_PROGRESS | Autorisée | Autorisée |
+| TODO → DONE | Autorisée | Autorisée |
+| IN_PROGRESS → TODO | Autorisée | Autorisée |
+| IN_PROGRESS → DONE | Autorisée | Autorisée |
+| DONE → TODO | Autorisée | Refusée |
+| DONE → IN_PROGRESS | Autorisée | Refusée |
 
 Toute modification effective du statut génère un événement dans l'historique de l'action.
 
@@ -74,10 +74,10 @@ Toute modification effective du statut génère un événement dans l'historique
 
 - Les trois statuts correspondent au modèle de données existant.
 - Le contributeur dispose d'un parcours volontairement simplifié : consulter ses tâches et les marquer comme faites (CR-01/Q05, CR-02/Q38, CR-02/Q39, CR-02/Q44).
-- Les transitions intermédiaires et la réouverture des actions sont réservées provisoirement aux administrateurs.
+- Le contributeur peut commencer, interrompre ou terminer ses propres actions ; la réouverture d'une action terminée est réservée aux administrateurs (CR-03/Q60).
 - Les transitions administrateur constituent une décision de conception déduite du besoin de gestion complète des actions.
 
-Ces décisions ne constituent pas une validation explicite du workflow par le client. Les possibilités offertes au contributeur restent à confirmer dans QO-ACTION-01-01.
+Les transitions accessibles au contributeur ont été validées lors du CR-03 (CR-03/Q60, CR-03/Q66).
 
 ### Scénarios
 
@@ -102,10 +102,11 @@ Ces décisions ne constituent pas une validation explicite du workflow par le cl
 **And** chaque action affiche le libellé de l'actif concerné
 **And** aucune information relative au risque traité ne lui est transmise
 **And** la liste globale des risques et des actifs n'est pas accessible
-**And** il peut marquer ses actions actives comme terminées et ajouter des commentaires
+**And** il peut commencer, interrompre ou terminer ses actions selon les transitions autorisées
+**And** il peut consulter et ajouter des commentaires selon les règles de SPEC-ACTION-04
 **And** il ne peut pas modifier le contenu de ses tâches.
 
-**Source :** CR-01/Q05, CR-01/Q07, CR-02/Q43, CR-02/Q44, R-03, CT-02.
+**Source :** CR-01/Q05, CR-01/Q07, CR-02/Q43, CR-02/Q44, CR-03/Q60, CR-03/Q62, R-03, CT-02.
 
 #### SC-03 — Le contributeur coche une action
 
@@ -114,9 +115,10 @@ Ces décisions ne constituent pas une validation explicite du workflow par le cl
 **Then** son statut passe à DONE
 **And** elle n'apparaît plus dans les sections réservées aux actions actives définies dans SPEC-ACTION-02
 **And** elle reste identifiable comme terminée dans la liste de ses actions
+**And** la date et l'heure effectives de clôture sont conservées
 **And** l'historique enregistre l'ancien statut, le nouveau statut, l'auteur et la date.
 
-**Source :** CR-01/Q05, CR-02/Q38, CR-02/Q44.
+**Source :** CR-01/Q05, CR-02/Q38, CR-02/Q44, CR-03/Q65.
 
 #### SC-04 — Modification du statut par un administrateur
 
@@ -126,16 +128,18 @@ Ces décisions ne constituent pas une validation explicite du workflow par le cl
 **And** si le nouveau statut est TODO ou IN_PROGRESS, l'action est considérée comme active
 **And** si le nouveau statut est DONE, l'action est considérée comme terminée
 **And** son classement dans les sections d'échéances est recalculé conformément à SPEC-ACTION-02
+**And** si le nouveau statut est DONE, la date de clôture effective est enregistrée
+**And** si une action terminée est rouverte, sa date de clôture courante est effacée, sans suppression des clôtures historiques conservées dans le journal (SPEC-ACTION-05)
 **And** l'historique enregistre l'ancien statut, le nouveau statut, l'auteur et la date.
 
-**Source :** déduit — CR-01/Q12, CR-02/Q18 ; cohérence avec l'énumération ActionStatus du modèle de données.
+**Source :** déduit — CR-01/Q12, CR-02/Q18 ; cohérence avec l'énumération ActionStatus du modèle de données ; CR-03/Q60, CR-03/Q65.
 
 #### SC-05 — Ajout d'un commentaire par le contributeur
 
 **Given** une action assignée à un contributeur actif
 **When** il ajoute un commentaire, par exemple « fait, mais le disque est presque plein »
 **Then** le commentaire est enregistré avec son auteur et sa date
-**And** il est visible dans le détail de la tâche selon les règles de consultation de SPEC-ACTION-03
+**And** il est visible dans le détail de la tâche selon les règles de visibilité de SPEC-ACTION-04
 **And** l'historique enregistre l'ajout du commentaire.
 
 **Source :** CR-02/Q44.
@@ -149,9 +153,11 @@ Ces décisions ne constituent pas une validation explicite du workflow par le cl
 **And** aucun événement métier de modification n'est enregistré dans son historique.
 
 **Given** ce même contributeur
-**When** il tente de modifier le statut de sa propre action selon une transition qui ne lui est pas autorisée
+**When** il tente de modifier le statut de sa propre action selon une transition qui ne lui est pas autorisée, c'est-à-dire rouvrir une action terminée (DONE → TODO ou DONE → IN_PROGRESS)
 **Then** l'API refuse la modification
-**And** le statut et l'historique métier restent inchangés.
+**And** le statut, la date de clôture et l'historique métier restent inchangés.
+
+Les transitions TODO → IN_PROGRESS et IN_PROGRESS → TODO ne sont plus refusées au contributeur (CR-03/Q60).
 
 **Given** ce même contributeur
 **When** il tente de consulter le détail d'une action assignée à un autre utilisateur, de modifier son statut ou d'y ajouter un commentaire
@@ -161,7 +167,7 @@ Ces décisions ne constituent pas une validation explicite du workflow par le cl
 
 Les contrôles sont appliqués côté serveur à partir de l'identité authentifiée et de l'assignation actuelle. Une restriction uniquement graphique ne constitue pas une protection suffisante.
 
-**Source :** CR-01/Q05, CR-02/Q38, CR-02/Q43, CR-02/Q44, R-03, CT-02.
+**Source :** CR-01/Q05, CR-02/Q38, CR-02/Q43, CR-02/Q44, CR-03/Q60, R-03, CT-02.
 
 #### SC-07 — Réassignation d'une action active par un administrateur
 
@@ -200,6 +206,21 @@ La spécification n'impose pas de mécanisme de réassignation en masse. Les mod
 
 **Source :** CR-01/Q07, CR-02/Q20, R-05.
 
+#### SC-10 — Avancement et interruption par le contributeur
+
+**Given** une action au statut TODO assignée à un contributeur actif
+**When** celui-ci indique avoir commencé la tâche
+**Then** l'action passe au statut IN_PROGRESS
+**And** le changement de statut est enregistré dans son historique.
+
+**When** le contributeur indique avoir interrompu son travail
+**Then** l'action peut repasser au statut TODO
+**And** le changement de statut est enregistré
+**And** aucun commentaire n'est obligatoire
+**And** le classement de l'action selon son échéance est recalculé.
+
+**Source :** CR-03/Q60.
+
 ### Cas limites
 
 - **Création avec une échéance au jour même :** l'action est créée au statut TODO et classée « Aujourd'hui ».
@@ -217,27 +238,33 @@ La spécification n'impose pas de mécanisme de réassignation en masse. Les mod
 - Les modalités techniques de l'API.
 - Les notifications par e-mail, hors périmètre.
 
-### Questions ouvertes
+### Questions arbitrées
 
-- **QO-ACTION-01-01 — Transitions accessibles au contributeur.** Le contributeur doit-il uniquement pouvoir marquer une action comme terminée, ou doit-il également pouvoir la passer au statut IN_PROGRESS et rouvrir une action terminée ? CR-01/Q05, CR-02/Q38 et CR-02/Q44 décrivent un parcours simplifié reposant sur la consultation des tâches et leur clôture, sans préciser les transitions intermédiaires ou le retour arrière. Dans l'attente de la confirmation de M. Payet lors du CR-03, le contributeur peut uniquement effectuer les transitions TODO vers DONE et IN_PROGRESS vers DONE. Les autres transitions sont réservées aux administrateurs.
+- **QO-ACTION-01-01 — Fermée (CR-03/Q60).**
+  Le contributeur peut commencer, interrompre ou terminer
+  une action qui lui est assignée.
+  La réouverture d'une action terminée reste réservée
+  aux administrateurs.
 
 ### Specs liées
 
 - SPEC-ACTION-02 — Marquage et affichage des actions en retard.
 - SPEC-ACTION-03 — Historique in-situ des actions.
+- SPEC-ACTION-04 — Commentaires de suivi et confidentialité.
+- SPEC-ACTION-05 — Bilan des actions terminées par période.
 - SPEC-RISK-02 — Tableau de bord et feu tricolore de criticité.
 - Domaine AUTH — Authentification, comptes et transitions.
 
 ## SPEC-ACTION-02 — Marquage et affichage des actions en retard
 
-**Version :** 2.2
+**Version :** 2.3
 **Exigences couvertes :**
 - REQ-007
 - REQ-011
 
 **Règles métier :** R-05, R-06, R-07
 **Contraintes :** CT-06
-**Sources :** CR-01/Q07, CR-01/Q11, CR-02/Q17, CR-02/Q21, CR-02/Q22, CR-02/Q23, CR-02/Q24
+**Sources :** CR-01/Q07, CR-01/Q11, CR-02/Q17, CR-02/Q21, CR-02/Q22, CR-02/Q23, CR-02/Q24, CR-03/Q61
 
 ### Contexte
 
@@ -269,7 +296,8 @@ Aucune notification n'est envoyée par e-mail. Toutes les notifications sont vis
 - **Assigné** : utilisateur responsable de l'action. L'assigné est obligatoire.
 - **Action active** : action au statut TODO ou IN_PROGRESS.
 - **Jour même (J-0)** : la date du jour est égale à l'échéance, et l'action est active.
-- **Cette semaine (J-1 à J-7)** : l'échéance est comprise entre demain et dans sept jours inclus, et l'action est active.
+- **7 jours suivants (J-1 à J-7)** : l'échéance est comprise entre demain et dans sept jours inclus, et l'action est active. Ce libellé remplace « Cette semaine » : il ne s'agit pas d'une semaine civile.
+- **Aujourd'hui et 7 jours suivants (vue administrateur)** : l'échéance est comprise entre la date du jour et dans sept jours inclus, et l'action est active.
 - **En retard (J+1 et au-delà)** : l'échéance est strictement antérieure à la date du jour, et l'action est active.
 - **Échéance éloignée** : l'échéance d'une action active est située au-delà des sept prochains jours. L'action reste accessible dans la liste des actions, mais n'appartient à aucune des trois sections d'échéances.
 
@@ -308,11 +336,11 @@ La date du jour est évaluée dans le fuseau horaire local de l'association.
 
 **Source :** CR-02/Q24, CR-02/Q19 (assigné), déduit (compteur, nombre de jours, lien cliquable)
 
-#### SC-04 — Section « Cette semaine » sur la première page du contributeur
+#### SC-04 — Section « 7 jours suivants » sur la première page du contributeur
 
 **Given** un contributeur assigné à une ou plusieurs actions actives dont l'échéance est comprise entre demain et dans sept jours
 **When** le contributeur se connecte
-**Then** sa première page affiche une section « Cette semaine » listant ces actions
+**Then** sa première page affiche une section « 7 jours suivants » listant ces actions
 **And** pour chaque action, le libellé de l'actif concerné est affiché, sans le risque parent (R-03, REQ-005)
 **And** le contributeur peut marquer l'action comme faite depuis cette page
 
@@ -395,7 +423,7 @@ Le classement de l'action respecte les règles suivantes :
 |---|---|
 | Antérieure à la date du jour | En retard |
 | Égale à la date du jour | Aujourd'hui |
-| Comprise entre demain et dans sept jours inclus | Cette semaine |
+| Comprise entre demain et dans sept jours inclus | 7 jours suivants |
 | Située au-delà des sept prochains jours | Aucune des trois sections d'échéances |
 
 **And** si la nouvelle échéance est égale ou postérieure à la date du jour, l'action disparaît des sections « En retard »
@@ -405,11 +433,13 @@ Le classement de l'action respecte les règles suivantes :
 **And** les passages en retard réellement survenus avant la modification restent consultables dans l'historique
 **And** aucun nouveau passage en retard n'est calculé si l'action reste continuellement en retard.
 
+Le reclassement s'applique aux deux interfaces. Côté administrateur, les classements « Aujourd'hui » et « 7 jours suivants » sont regroupés dans la section « Aujourd'hui et 7 jours suivants » (SC-12).
+
 La modification de l'échéance change le classement courant de l'action, mais ne réécrit pas son historique.
 
 Les règles de reconstitution des périodes historiques de retard sont définies dans SPEC-ACTION-03.
 
-**Source :** déduit — REQ-004, R-06, CR-02/Q21, CR-02/Q22.
+**Source :** déduit — REQ-004, R-06, CR-02/Q21, CR-02/Q22 ; CR-03/Q61.
 **Justification :** appliquer de manière cohérente les bornes des sections d'échéances et préserver les informations historiques.
 
 #### SC-11 — Aucun envoi par e-mail
@@ -420,11 +450,34 @@ Les règles de reconstitution des périodes historiques de retard sont définies
 
 **Source :** CR-01/Q07, CR-02/Q20, R-05
 
+#### SC-12 — Échéances à venir sur le tableau de bord administrateur
+
+**Given** des actions actives dont les échéances sont
+comprises entre J et J+7 inclus
+**When** un administrateur consulte son tableau de bord
+**Then** les actions en retard sont présentées en premier
+dans la vue de suivi des échéances
+**And** une section unique présente ensuite les actions
+du jour et des sept jours suivants
+**And** chaque action indique son libellé, son actif,
+son responsable, son statut et son échéance
+**And** aucune action terminée n'apparaît dans ces sections
+**And** aucune action dont l'échéance dépasse J+7
+n'apparaît dans la section des échéances à venir.
+
+Il n'existe pas de section « Aujourd'hui » séparée
+pour les administrateurs.
+
+Le classement repose sur les mêmes bornes calendaires
+que celui du contributeur.
+
+**Source :** CR-03/Q61, CR-03/Q66.
+
 ### Cas limites
 
 - **Échéance fixée au jour même de la création** : l'action est immédiatement classée « Aujourd'hui », pas « En retard ».
 - **Échéance fixée à une date déjà passée lors de la création** : l'action est immédiatement classée « En retard ». Le passage en retard historique correspond à l'instant de création de l'action.
-- **Échéance située exactement dans sept jours** : l'action appartient à la section « Cette semaine ».
+- **Échéance située exactement dans sept jours** : l'action appartient à la section « 7 jours suivants » du contributeur et à la section « Aujourd'hui et 7 jours suivants » de l'administrateur.
 - **Échéance située dans huit jours ou davantage** : l'action n'appartient à aucune des trois sections d'échéances, mais reste accessible dans la liste des actions.
 - **Modification d'échéance mettant fin au retard courant** : le classement est recalculé sans effacer le retard historique.
 - **Modification d'échéance maintenant le retard courant** : aucun nouveau passage en retard n'est calculé tant que l'action reste continuellement en retard.
@@ -438,9 +491,9 @@ Les règles de reconstitution des périodes historiques de retard sont définies
 - La création et la modification des actions : voir la spec de création et de gestion des actions.
 - Les notifications e-mail : hors périmètre (CR-01/Q07, CR-02/Q20).
 
-### Questions ouvertes
+### Questions arbitrées
 
-- **QO-ACTION-02-01** — Le tableau de bord administrateur doit-il aussi afficher les actions « Aujourd'hui » et « Cette semaine », ou seulement les retards ? CR-02/Q21 suggère que l'administrateur veut voir « de son côté » les échéances à une semaine et le jour même, mais CR-02/Q24 ne mentionne explicitement que les retards. À confirmer avec M. Payet (CR-03).
+- **QO-ACTION-02-01 — Fermée (CR-03/Q61).** Le tableau de bord administrateur présente les retards, puis une section unique « Aujourd'hui et 7 jours suivants » (de J à J+7 inclus), avec le responsable de chaque action. La priorité des risques critiques définie dans SPEC-RISK-02 reste applicable à la liste des risques ; elle ne masque pas les retards. Le feu tricolore demeure un indicateur principal de l'accueil.
 
 ### Specs liées
 
@@ -450,7 +503,7 @@ Les règles de reconstitution des périodes historiques de retard sont définies
 
 ## SPEC-ACTION-03 — Historique in-situ des actions
 
-**Version :** 2.2
+**Version :** 2.3
 
 **Exigences couvertes :**
 - REQ-006
@@ -460,7 +513,7 @@ Les règles de reconstitution des périodes historiques de retard sont définies
 
 **Règles métier :** R-03, R-05, R-12, R-14
 **Contraintes :** CT-02
-**Sources :** CR-01/Q05, CR-01/Q07, CR-01/Q11, CR-02/Q18, CR-02/Q20, CR-02/Q22, CR-02/Q31, CR-02/Q33, CR-02/Q43, CR-02/Q44, CR-02/Q55, CR-02/Q56
+**Sources :** CR-01/Q05, CR-01/Q07, CR-01/Q11, CR-02/Q18, CR-02/Q20, CR-02/Q22, CR-02/Q31, CR-02/Q33, CR-02/Q43, CR-02/Q44, CR-02/Q55, CR-02/Q56, CR-03/Q57, CR-03/Q62
 
 ### Contexte
 
@@ -468,15 +521,24 @@ Cette spécification décrit l'historique textuel affiché dans le détail de ch
 
 L'historique répond à la question « qui a fait quoi, quand ». Il permet de retracer la création de l'action, son assignation initiale, ses changements de statut, ses commentaires, ses modifications d'échéance et ses réassignations.
 
+Cette spécification couvre deux échéances différentes :
+
+| Fonctionnalité | Livraison |
+|---|---|
+| Enregistrement des opérations métier | V1 |
+| Consultation administrative de l'historique | V1 |
+| Consultation des commentaires autorisés | V1, via SPEC-ACTION-04 |
+| Consultation détaillée des opérations par le contributeur | Ultérieure |
+
 Les administrateurs peuvent consulter l'historique des actions.
 
-Un contributeur actif peut consulter uniquement l'historique des actions qui lui sont actuellement assignées. Il peut consulter des événements antérieurs à son assignation, sous réserve de respecter le cloisonnement des informations.
+Dans la version ultérieure de consultation du journal par le contributeur, un contributeur actif peut consulter uniquement l'historique des actions qui lui sont actuellement assignées. Il peut consulter des événements antérieurs à son assignation, sous réserve de respecter le cloisonnement des informations.
 
 Le contributeur ne doit jamais recevoir d'information relative au risque traité, y compris dans l'événement de création de l'action. Seul le libellé de l'actif concerné peut lui être communiqué.
 
 Les documents bruts du journal ne sont pas transmis directement au contributeur. Le serveur contrôle les droits d'accès et construit une représentation de l'historique adaptée aux informations autorisées.
 
-La visibilité des commentaires libres potentiellement sensibles reste à confirmer dans QO-ACTION-03-01.
+La consultation des commentaires de suivi par le contributeur relève de SPEC-ACTION-04, disponible dès la V1.
 
 Un contributeur désactivé ne dispose plus d'aucun accès à l'application ni à ses anciens historiques (R-12).
 
@@ -502,9 +564,11 @@ Les événements persistés contiennent au minimum l'identifiant de l'action, l'
 |---|---|
 | Création et assignation initiale | Assigné initial, échéance initiale, statut initial |
 | Changement de statut | Ancien statut, nouveau statut |
-| Ajout de commentaire | Contenu du commentaire |
+| Ajout de commentaire | Identifiant du commentaire, visibilité (partagé ou réservé au bureau) |
 | Modification d'échéance | Ancienne échéance, nouvelle échéance |
 | Réassignation | Ancien assigné, nouvel assigné |
+
+Le contenu d'un commentaire reste consultable conformément aux règles de confidentialité de SPEC-ACTION-04, mais sa duplication physique dans plusieurs bases n'est pas une exigence fonctionnelle.
 
 La création de l'action et son assignation initiale constituent un seul événement.
 
@@ -567,7 +631,9 @@ En cas d'horodatages identiques, l'ordre de restitution doit rester déterminist
 **Source :** CR-01/Q11, CR-02/Q44, CR-02/Q55.
 **Décision déduite :** conserver les valeurs avant et après modification afin de garantir la compréhension et la reconstitution de l'historique.
 
-#### SC-03 — Consultation de l'historique par le contributeur assigné
+#### SC-03 — Consultation de l'historique par le contributeur assigné (version ultérieure)
+
+Ce scénario concerne la fonctionnalité ultérieure de consultation du journal par le contributeur (REQ-018, version cible : ultérieure). Il n'est pas exigé pour la V1.
 
 **Given** une action actuellement assignée à un contributeur actif
 **When** ce contributeur ouvre le détail de sa tâche
@@ -576,10 +642,13 @@ En cas d'horodatages identiques, l'ordre de restitution doit rester déterminist
 **And** l'événement de création ne révèle aucune information relative au risque traité
 **And** seul le libellé de l'actif concerné peut être affiché comme contexte de la tâche
 **And** les données retournées par l'API ne contiennent ni identifiant, ni libellé, ni description, ni évaluation du risque traité
+**And** les événements associés aux commentaires réservés au bureau sont exclus
 **And** aucun document brut du journal ne lui est transmis
 **And** il ne peut pas consulter l'historique des autres actions.
 
-**Source :** CR-02/Q43, CR-02/Q56, R-03.
+Seuls les événements autorisés concernant une action actuellement accessible sont retournés.
+
+**Source :** CR-02/Q43, CR-02/Q56, CR-03/Q57, CR-03/Q62, R-03.
 
 **Décision déduite :** les événements métier autorisés antérieurs à l'assignation restent consultables afin de permettre au contributeur de comprendre le suivi de sa tâche.
 
@@ -698,14 +767,340 @@ L'immuabilité fonctionnelle du journal ne signifie pas une conservation illimit
 - La durée de conservation et la purge réglementaire du journal, traitées avec les exigences non fonctionnelles du cahier des charges.
 - Les notifications par e-mail, hors périmètre.
 
-### Questions ouvertes
+### Questions arbitrées
 
-- **QO-ACTION-03-01 — Visibilité des commentaires libres dans l'historique du contributeur.** CR-02/Q56 autorise la consultation de l'historique de sa propre tâche, mais exclut les informations concernant les risques et les points faibles du club. Un commentaire libre rédigé par un administrateur ou un précédent assigné pourrait contenir de telles informations. Faut-il distinguer les commentaires accessibles au contributeur des commentaires réservés aux administrateurs, ou retenir une autre règle de visibilité ? À confirmer avec M. Payet lors du CR-03.
+- **QO-ACTION-03-01 — Fermée (CR-03/Q62, CR-03/Q66).**
+  Les commentaires partagés sont accessibles au contributeur
+  actuellement autorisé à consulter la tâche, y compris ceux
+  des précédents assignés et des administrateurs.
+  Les commentaires réservés au bureau sont exclus.
+  La visibilité partagée est proposée par défaut.
 
-Dans l'attente de cette décision, le contributeur peut consulter ses propres commentaires. Les commentaires des autres utilisateurs ne lui sont pas transmis. Cette restriction provisoire vise à éviter une divulgation non autorisée ; elle ne constitue pas une validation définitive du besoin par le client.
+  Les commentaires de suivi sont disponibles dès la V1.
+  La consultation détaillée des opérations métier par
+  le contributeur est reportée à une version ultérieure.
 
 ### Specs liées
 
 - SPEC-ACTION-01 — Création, assignation et gestion des actions.
 - SPEC-ACTION-02 — Marquage et affichage des actions en retard.
+- SPEC-ACTION-04 — Commentaires de suivi et confidentialité.
 - Domaine AUTH — Authentification, comptes et transitions.
+
+## SPEC-ACTION-04 — Commentaires de suivi et confidentialité
+
+**Version :** 2.3
+**Version cible :** V1
+**Exigences couvertes :** REQ-021
+**Règles métier :** R-03, R-20
+**Contraintes :** CT-02, CT-07
+**Sources :** CR-02/Q44, CR-03/Q60, CR-03/Q62, CR-03/Q65, CR-03/Q66
+
+### Contexte
+
+Les commentaires permettent de transmettre les consignes
+et les informations nécessaires à la réalisation d'une action.
+
+Ils font partie du détail de la tâche et restent accessibles
+indépendamment de la consultation de l'historique détaillé
+des opérations métier.
+
+La consultation et l'ajout des commentaires autorisés
+sont disponibles dès la V1.
+
+### Règles de visibilité
+
+Un commentaire possède deux niveaux de visibilité :
+
+- partagé : accessible aux administrateurs et au contributeur
+  actuellement autorisé à consulter l'action ;
+- réservé au bureau : accessible uniquement aux administrateurs.
+
+Un administrateur choisit la visibilité lors de la rédaction.
+
+La case « Réservé au bureau » est décochée par défaut.
+
+Un contributeur ne peut créer que des commentaires partagés.
+
+Les droits de consultation sont évalués côté serveur.
+
+L'identité de l'auteur, à elle seule, ne détermine pas les droits
+d'accès au commentaire.
+
+Les commentaires partagés ne doivent pas contenir de secrets
+d'authentification ni de descriptions détaillées des risques.
+
+Cette dernière règle constitue une mesure organisationnelle ;
+la visibilité choisie ne garantit pas une détection automatique
+de toutes les informations sensibles saisies en texte libre.
+
+### Scénarios
+
+#### SC-01 — Commentaire partagé par un administrateur
+
+**Given** un administrateur consulte une action
+**When** il ajoute un commentaire sans cocher
+« Réservé au bureau »
+**Then** le commentaire est enregistré comme partagé
+**And** son auteur et sa date sont conservés
+**And** il est accessible au contributeur actuellement
+autorisé à consulter cette action.
+
+**Source :** CR-03/Q62, CR-03/Q66.
+
+#### SC-02 — Commentaire réservé au bureau
+
+**Given** un administrateur consulte une action
+**When** il ajoute un commentaire et coche
+« Réservé au bureau »
+**Then** le commentaire est accessible aux administrateurs
+**And** son contenu n'est jamais retourné au contributeur
+**And** aucun identifiant, aperçu ou métadonnée révélant
+ce commentaire réservé n'est exposé au contributeur.
+
+**Source :** CR-03/Q62, CR-03/Q66.
+**Décision déduite :** ne pas exposer l'existence des
+commentaires réservés au bureau aux contributeurs.
+
+#### SC-03 — Commentaire rédigé par un contributeur
+
+**Given** un contributeur actif consulte une action
+qu'il est autorisé à traiter
+**When** il ajoute un commentaire
+**Then** le commentaire est enregistré comme partagé
+**And** il est accessible aux administrateurs et au
+contributeur autorisé
+**And** aucune commande « Réservé au bureau » ne lui
+est proposée.
+
+Une tentative de création d'un commentaire réservé
+par un contributeur est refusée côté serveur.
+
+**Source :** CR-02/Q44, CR-03/Q62.
+
+#### SC-04 — Transmission lors d'une réassignation
+
+**Given** une action assignée à Thomas comporte des commentaires
+partagés et des commentaires réservés au bureau
+**When** un administrateur réassigne l'action à Marc
+**Then** Marc peut consulter tous les commentaires partagés
+de l'action, y compris ceux rédigés avant son assignation
+**And** il ne peut consulter aucun commentaire réservé
+au bureau
+**And** Thomas ne peut plus accéder aux commentaires de
+cette action, y compris à ceux qu'il a lui-même rédigés
+**And** la réassignation ne modifie ni les auteurs,
+ni les dates, ni la visibilité des commentaires existants.
+
+**Source :** CR-03/Q62, CR-03/Q66.
+
+#### SC-05 — Consultation indépendante de l'historique
+
+**Given** la V1 est en service et la consultation du journal
+détaillé par le contributeur n'est pas encore disponible
+**When** un contributeur ouvre une action autorisée
+**Then** les commentaires partagés restent consultables
+et peuvent être complétés
+**And** l'historique administratif des opérations n'est
+pas rendu accessible par cette fonctionnalité.
+
+**Source :** CR-03/Q57, CR-03/Q62.
+
+#### SC-06 — Commentaire sur une action terminée
+
+**Given** une action terminée reste accessible à son contributeur
+**When** celui-ci souhaite signaler une erreur de clôture
+**Then** il peut ajouter un commentaire
+**And** l'action reste au statut DONE
+**And** aucune réouverture automatique n'est effectuée.
+
+**Source :** CR-03/Q60.
+**Décision déduite :** permettre le signalement sans modifier
+le statut validé de l'action.
+
+#### SC-07 — Refus d'accès direct non autorisé
+
+**Given** un contributeur authentifié
+**When** il demande les commentaires d'une action
+non autorisée ou un commentaire réservé au bureau
+**Then** l'accès est refusé côté serveur
+**And** aucune information non autorisée n'est retournée.
+
+Cette règle s'applique après réassignation, désactivation,
+réactivation ou changement de rôle.
+
+**Source :** CR-02/Q43, CR-03/Q62, CR-03/Q64.
+
+#### SC-08 — Confidentialité lors de l'impression
+
+**Given** une action possède des commentaires partagés
+et des commentaires réservés au bureau
+**When** un utilisateur utilise une présentation imprimable
+prévue par SecuTrack
+**Then** aucun de ces commentaires n'est présent dans
+le contenu destiné à l'impression.
+
+**Source :** CR-03/Q65, CR-03/Q66.
+
+### Cas limites
+
+- Commentaire vide : refusé.
+- Commentaire non enregistré : aucun événement métier
+  réussi ne doit être présenté.
+- Réassignation : les commentaires conservent leur visibilité.
+- Compte désactivé : aucun accès.
+- Compte réactivé : aucun accès automatiquement restauré
+  aux anciennes tâches.
+- Commentaire ajouté après clôture : le statut reste inchangé.
+
+### Hors périmètre
+
+- Modification ou suppression individuelle des commentaires
+  dans les opérations ordinaires.
+- Messagerie instantanée.
+- Notifications par e-mail.
+- Détection automatique du contenu sensible des commentaires.
+- Définition du format physique de stockage.
+- Consultation détaillée du journal des opérations par
+  les contributeurs dès la V1.
+
+
+## SPEC-ACTION-05 — Bilan des actions terminées par période
+
+**Version :** 2.3
+**Version cible :** V1.1
+**Prérequis de données :** V1
+**Exigences couvertes :** REQ-022
+**Règle métier :** R-23
+**Sources :** CR-03/Q65, CR-03/Q66
+
+### Contexte
+
+Les administrateurs souhaitent retrouver les actions
+terminées depuis une réunion du bureau ou pendant une
+période définie pour préparer le bilan de l'association.
+
+La consultation par période doit être disponible avant
+l'assemblée générale de fin juin 2027.
+
+Les dates de clôture sont enregistrées dès janvier 2027,
+indépendamment de la disponibilité de ce filtre.
+
+### Règles de calcul
+
+Le bilan sélectionne les actions actuellement terminées
+dont la dernière clôture effective appartient à la période
+demandée.
+
+Une action n'apparaît qu'une seule fois dans le résultat.
+
+Une action actuellement rouverte n'est pas comptabilisée
+comme terminée.
+
+Les précédentes clôtures restent conservées dans le journal
+selon la politique de conservation applicable.
+
+Ces règles constituent une décision de conception déduite :
+le bilan représente les actions actuellement terminées,
+et non le nombre historique d'opérations de clôture.
+
+### Scénarios
+
+#### SC-01 — Conservation de la date de clôture dès la V1
+
+**Given** une action active
+**When** un utilisateur autorisé la marque comme terminée
+**Then** la date et l'heure effectives de clôture sont conservées
+**And** le changement de statut et la date de clôture
+restent cohérents
+**And** l'information peut être exploitée ultérieurement
+pour le bilan par période.
+
+Une demande répétée de clôture sans changement effectif
+ne modifie pas la date initialement enregistrée.
+
+**Source :** CR-03/Q65.
+
+#### SC-02 — Réouverture et nouvelle clôture
+
+**Given** une action déjà terminée
+**When** un administrateur la rouvre
+**Then** elle cesse d'être considérée comme actuellement terminée
+**And** sa précédente clôture reste conservée dans le journal.
+
+**When** l'action est à nouveau terminée
+**Then** la nouvelle clôture devient la date de référence
+du bilan
+**And** les clôtures historiques restent distinctes.
+
+**Source :** CR-03/Q60, CR-03/Q65.
+**Décision déduite :** utiliser la dernière clôture effective.
+
+#### SC-03 — Filtrage des actions terminées par période
+
+**Given** un administrateur consulte la liste des actions
+**When** il sélectionne une date de début et une date de fin
+**Then** seules les actions actuellement terminées dont
+la dernière clôture appartient à cette période sont retenues
+**And** les bornes calendaires sont inclusives
+**And** les dates sont interprétées dans le fuseau horaire
+local de l'association
+**And** chaque action apparaît une seule fois
+**And** les autres filtres sélectionnés restent applicables.
+
+La liste permet également de sélectionner une date de début
+sans imposer de date de fin, pour retrouver les actions
+terminées depuis cette date.
+
+**Source :** CR-03/Q65.
+**Décision déduite :** permettre une période délimitée
+ou une recherche depuis une date.
+
+#### SC-04 — Période invalide ou résultat vide
+
+**Given** un administrateur utilise le filtre par période
+**When** la date de fin précède la date de début
+**Then** la demande est refusée avec un message compréhensible.
+
+**When** aucune action ne correspond à la période valide
+**Then** un état vide est affiché.
+
+**Source :** déduit — CR-03/Q65.
+
+#### SC-05 — Impression du bilan
+
+**Given** un administrateur a sélectionné une période
+**When** il utilise la fonction d'impression prévue
+**Then** toutes les actions correspondant aux filtres
+sélectionnés sont présentes dans le document imprimable
+**And** la période sélectionnée est identifiable
+**And** les règles de confidentialité de l'impression
+sont respectées.
+
+**Source :** CR-03/Q65, CR-03/Q66.
+
+#### SC-06 — Contrôle des droits
+
+**Given** un contributeur authentifié
+**When** il tente d'accéder au bilan administratif
+**Then** l'accès est refusé côté serveur
+**And** aucune donnée administrative n'est retournée.
+
+**Source :** CR-02/Q43.
+
+### Hors périmètre
+
+- Comptabilisation de chaque événement de clôture
+  comme une action distincte.
+- Reconstitution de l'état de toutes les actions
+  à une date historique arbitraire.
+- Génération d'un rapport PDF dédié.
+- Envoi automatique de bilans par e-mail.
+
+### Dépendance de livraison
+
+Les scénarios SC-01 et SC-02 doivent être implémentés
+et validés dès la V1.
+
+Les scénarios SC-03 à SC-06 doivent être opérationnels
+avant l'assemblée générale de fin juin 2027.
