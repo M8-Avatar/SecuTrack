@@ -245,7 +245,19 @@ Cette spécification décrit comment l'application identifie, marque et affiche 
 
 **Décision de conception — retard calculé, non stocké.** Le retard est un état calculé à l'affichage, pas un état stocké. Aucun traitement planifié n'écrit d'événement de passage en retard. Cette décision s'appuie sur `docs/uml/domain.puml`, où `isOverdue()` est marqué `<<DÉDUIT>>` et où la criticité est calculée à la volée.
 
-**Conséquence pour l'historique.** CR-01/Q11 demande de pouvoir savoir « que telle action a été cochée ou mise en retard par telle personne à telle date ». Le calcul ne stocke rien, mais la date de passage en retard se déduit mécaniquement de l'échéance : elle est égale à `dueDate + 1 jour`. L'historique peut donc afficher cette date sans qu'aucun événement ne soit écrit, et sans traitement planifié. Le scénario SC-09 formalise cet affichage.
+**Conséquence pour l'historique.** CR-01/Q11 demande de pouvoir savoir « que telle action a été cochée ou mise en retard par telle personne à telle date ». L'historique des passages en retard est reconstitué conformément à SPEC-ACTION-03, à partir des échéances, statuts et assignés successivement en vigueur.
+
+Dans le cas nominal d'une action existante et active avant son échéance, le passage en retard intervient le lendemain de cette échéance à 00:00, dans le fuseau horaire local de l'association.
+
+Ce calcul ne doit pas être effectué systématiquement à partir de l'échéance actuelle. Il tient compte de l'existence de l'action, de son statut et de son échéance au moment considéré.
+
+Une action créée avec une échéance déjà dépassée devient en retard dès sa création. Une action rouverte après son échéance devient en retard dès sa réouverture, lorsque cette transition est autorisée.
+
+Une modification d'échéance ou une réassignation ne doit pas effacer un passage en retard antérieur.
+
+Le responsable historique est l'assigné en vigueur au moment du passage en retard. Aucun utilisateur n'est présenté comme auteur du calcul automatique.
+
+Le scénario SC-09 formalise la conservation de cette information après la clôture de l'action.
 
 Le schéma Prisma confirme que `dueDate` est une `DateTime @db.Date` obligatoire et que `assigneeId` est obligatoire. Les cas d'action sans échéance ou sans assigné sont donc hors modèle et ne sont pas spécifiés.
 
@@ -255,10 +267,11 @@ Aucune notification n'est envoyée par e-mail. Toutes les notifications sont vis
 
 - **Échéance** : date à laquelle l'action doit être terminée. L'échéance est une **date sans heure** (`dueDate` de type `DATE` dans le schéma Prisma et le MLD). Elle est obligatoire.
 - **Assigné** : utilisateur responsable de l'action. L'assigné est obligatoire.
-- **Action active** : action dont le statut n'est pas « terminée ». Les statuts sont définis dans la spec de création et de gestion des actions.
+- **Action active** : action au statut TODO ou IN_PROGRESS.
 - **Jour même (J-0)** : la date du jour est égale à l'échéance, et l'action est active.
-- **Cette semaine (J-1 à J-7)** : l'échéance est comprise entre demain et dans sept jours, et l'action est active.
+- **Cette semaine (J-1 à J-7)** : l'échéance est comprise entre demain et dans sept jours inclus, et l'action est active.
 - **En retard (J+1 et au-delà)** : l'échéance est strictement antérieure à la date du jour, et l'action est active.
+- **Échéance éloignée** : l'échéance d'une action active est située au-delà des sept prochains jours. L'action reste accessible dans la liste des actions, mais n'appartient à aucune des trois sections d'échéances.
 
 La date du jour est évaluée dans le fuseau horaire local de l'association.
 
@@ -337,33 +350,67 @@ La date du jour est évaluée dans le fuseau horaire local de l'association.
 
 #### SC-08 — Action terminée avant ou le jour de l'échéance
 
-**Given** une action dont l'échéance est dans le passé
-**When** l'action a été marquée « terminée » avant ou le jour de l'échéance
-**Then** l'action n'est jamais marquée « en retard »
+**Given** une action terminée avant ou le jour de son échéance en vigueur
+**When** cette échéance est dépassée
+**And** l'action n'a pas été rouverte
+**Then** l'action n'est pas marquée « en retard »
 **And** elle n'apparaît dans aucune section « En retard »
+**And** aucun passage en retard n'est calculé pour cette période
+**And** les éventuels passages en retard réellement survenus pendant des périodes antérieures restent consultables dans son historique.
 
-**Source :** déduit — R-06, CR-02/Q24
+**Source :** déduit — R-06, CR-02/Q24.
+**Justification :** une action terminée ne devient pas automatiquement en retard lorsque son échéance est dépassée. Cette règle ne doit toutefois pas effacer les retards historiques survenus pendant d'autres périodes.
 
 #### SC-09 — Action terminée après l'échéance
 
-**Given** une action marquée « en retard »
-**When** le contributeur ou l'administrateur la marque « terminée »
-**Then** l'action disparaît des sections « En retard »
-**And** l'historique de l'action enregistre la complétion avec sa date
-**And** l'historique de l'action affiche la date de passage en retard, calculée comme `dueDate + 1 jour`, sans qu'aucun événement de passage en retard ne soit stocké (CR-01/Q11)
-**And** aucun e-mail n'est envoyé à l'administrateur pour signaler la complétion (CR-02/Q24)
+**Given** une action active actuellement marquée « en retard »
+**When** le contributeur assigné ou un administrateur la marque « terminée »
+**Then** le statut de l'action devient DONE
+**And** l'action disparaît des sections « En retard »
+**And** elle n'est plus comptabilisée parmi les actions actuellement en retard
+**And** l'historique de l'action enregistre le changement de statut vers DONE avec son auteur et son horodatage
+**And** les passages en retard réellement survenus restent consultables dans l'historique de l'action
+**And** ces passages sont reconstitués à partir des échéances, statuts et assignés successivement en vigueur, conformément à SPEC-ACTION-03
+**And** chaque passage en retard indique le responsable de l'action à l'instant considéré, sans attribuer le calcul automatique à un auteur utilisateur
+**And** aucun événement dédié au passage en retard n'est persisté
+**And** aucun e-mail n'est envoyé à l'administrateur pour signaler la complétion.
 
-**Source :** CR-02/Q24, CR-01/Q11
+Lorsque l'action a connu plusieurs périodes distinctes de retard, leur reconstitution ne se limite pas à l'échéance applicable au moment de la clôture.
+
+La clôture met fin au retard courant, mais ne supprime pas les retards historiques.
+
+**Source :** CR-02/Q24, CR-01/Q11.
+**Justification de conception :** assurer la cohérence entre le classement courant des actions et la reconstitution de leur historique.
 
 #### SC-10 — Modification de l'échéance
 
 **Given** une action active marquée « en retard »
-**When** l'administrateur modifie son échéance vers une date future
-**Then** l'action est reclassée dans « Cette semaine » ou « Aujourd'hui » selon la nouvelle date
-**And** elle disparaît de la section « En retard »
-**And** l'historique de l'action enregistre la modification d'échéance
+**When** l'administrateur modifie son échéance
+**And** la modification est effectivement enregistrée
+**Then** le classement courant est recalculé à partir de la nouvelle échéance et de la date du jour.
 
-**Source :** déduit — REQ-004, R-06
+Le classement de l'action respecte les règles suivantes :
+
+| Nouvelle échéance | Classement |
+|---|---|
+| Antérieure à la date du jour | En retard |
+| Égale à la date du jour | Aujourd'hui |
+| Comprise entre demain et dans sept jours inclus | Cette semaine |
+| Située au-delà des sept prochains jours | Aucune des trois sections d'échéances |
+
+**And** si la nouvelle échéance est égale ou postérieure à la date du jour, l'action disparaît des sections « En retard »
+**And** si la nouvelle échéance est toujours dépassée, l'action reste marquée « en retard »
+**And** l'action reste accessible dans la liste des actions, quel que soit son classement
+**And** l'historique de l'action enregistre l'auteur, la date de modification, l'ancienne échéance et la nouvelle échéance
+**And** les passages en retard réellement survenus avant la modification restent consultables dans l'historique
+**And** aucun nouveau passage en retard n'est calculé si l'action reste continuellement en retard.
+
+La modification de l'échéance change le classement courant de l'action, mais ne réécrit pas son historique.
+
+Les règles de reconstitution des périodes historiques de retard sont définies dans SPEC-ACTION-03.
+
+**Source :** déduit — REQ-004, R-06, CR-02/Q21, CR-02/Q22.
+**Justification :** appliquer de manière cohérente les bornes des sections d'échéances et préserver les informations historiques.
 
 #### SC-11 — Aucun envoi par e-mail
 
@@ -376,13 +423,17 @@ La date du jour est évaluée dans le fuseau horaire local de l'association.
 ### Cas limites
 
 - **Échéance fixée au jour même de la création** : l'action est immédiatement classée « Aujourd'hui », pas « En retard ».
-- **Échéance fixée à une date déjà passée lors de la création** : l'action est immédiatement classée « En retard ».
+- **Échéance fixée à une date déjà passée lors de la création** : l'action est immédiatement classée « En retard ». Le passage en retard historique correspond à l'instant de création de l'action.
+- **Échéance située exactement dans sept jours** : l'action appartient à la section « Cette semaine ».
+- **Échéance située dans huit jours ou davantage** : l'action n'appartient à aucune des trois sections d'échéances, mais reste accessible dans la liste des actions.
+- **Modification d'échéance mettant fin au retard courant** : le classement est recalculé sans effacer le retard historique.
+- **Modification d'échéance maintenant le retard courant** : aucun nouveau passage en retard n'est calculé tant que l'action reste continuellement en retard.
 - **Contributeur assigné à plusieurs actions du même actif** : chaque action est affichée séparément, avec le libellé de l'actif répété.
 
 ### Ce que la spec ne couvre pas
 
 - Le détail de l'affichage du feu tricolore de criticité : voir la spec de tableau de bord et de criticité.
-- L'historique détaillé des actions : voir la spec d'historique in-situ.
+- Les règles détaillées de reconstitution des périodes historiques de retard : voir la spec d'historique in-situ.
 - L'assignation et la réassignation des actions : voir la spec de création et de gestion des actions.
 - La création et la modification des actions : voir la spec de création et de gestion des actions.
 - Les notifications e-mail : hors périmètre (CR-01/Q07, CR-02/Q20).
