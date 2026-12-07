@@ -19,5 +19,15 @@
 | SPEC-RISK-01 | REQ-002 | CASE-RISK-01 | 0 | 0 |
 | SPEC-RISK-02 | REQ-002 | CASE-RISK-04 | 0 | 0 |
 | SPEC-RISK-03 | REQ-002 | CASE-RISK-02 CASE-RISK-03 | 0 | 0 |
-| SPEC-UI-01 | REQ-012 | CASE-UI-01 | 0 | 0 |
-| SPEC-UI-02 | REQ-019 | CASE-UI-02 | 0 | 0 |
+| SPEC-UI-01 | REQ-012 | CASE-UI-01 | 0 | 1 |
+| SPEC-UI-02 | REQ-019 | CASE-UI-02 | 0 | 1 |
+
+## Couverture de conception (ADR)
+
+Un ADR accepté couvre les exigences qu'il déclare. Ce n'est ni une preuve d'implémentation ni un test.
+
+| ADR | Statut | Exigences couvertes |
+|---|---|---|
+| ADR-001 | proposé | — |
+| ADR-002 | proposé | — |
+| ADR-003 | proposé | — |
