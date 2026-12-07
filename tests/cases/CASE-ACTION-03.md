@@ -2,7 +2,7 @@
 
 **Spec couverte :** SPEC-ACTION-03
 **Exigences :** REQ-006, REQ-015, REQ-018, REQ-102
-**Version :** 2.2
+**Version :** 2.3
 
 ## Conditions d'exécution
 
@@ -112,6 +112,7 @@ Le jeu de données contient :
 ## TC-03 — Consultation de l'historique par le contributeur assigné
 
 **Scénario source :** SC-03.
+**Version de validation :** ultérieure (REQ-018). Ce test n'est pas exigé pour la V1.
 
 **Données d'entrée :**
 - A actuellement assignée à Marc.
@@ -144,6 +145,8 @@ Le jeu de données contient :
 
 ### TC-04-A — Accès à l'historique d'un autre contributeur
 
+**Version de validation :** V1 et suivantes.
+
 **Données d'entrée :**
 - A assignée à Marc.
 - Thomas authentifié en tant que contributeur actif.
@@ -159,20 +162,41 @@ Le jeu de données contient :
 
 ### TC-04-B — Accès après désactivation du compte
 
+**Version de validation :** V1.
+
 **Données d'entrée :**
 - Thomas possède un compte actif et une session authentifiée.
 - B est assignée à Thomas.
 
 **Étapes :**
-1. Vérifier que Thomas peut initialement consulter l'historique de B.
+1. Vérifier que Thomas peut initialement consulter le détail de B.
 2. Désactiver le compte de Thomas.
-3. Réutiliser sa session existante pour demander l'historique de B.
+3. Réutiliser sa session existante pour demander le détail de B, puis l'historique de B.
 4. Tenter une nouvelle connexion.
 
 **Résultat attendu :**
-- La session précédemment ouverte ne permet plus d'accéder à l'historique.
+- La session précédemment ouverte ne permet plus d'accéder à aucune ressource protégée.
 - Aucun contenu de B ni de son historique n'est retourné.
 - La nouvelle connexion est refusée.
+
+**Résultat obtenu :** à remplir à l'exécution.
+
+### TC-04-C — Perte de la consultation de l'historique après désactivation
+
+**Version de validation :** ultérieure (consultation du journal par le contributeur, REQ-018).
+
+**Données d'entrée :**
+- Thomas possède un compte actif et une session authentifiée.
+- B est assignée à Thomas.
+
+**Étapes :**
+1. Vérifier que Thomas peut initialement consulter l'historique autorisé de B.
+2. Désactiver le compte de Thomas.
+3. Réutiliser sa session existante pour demander l'historique de B.
+
+**Résultat attendu :**
+- Thomas perd immédiatement l'accès à l'historique de B.
+- Aucun événement de l'historique de B n'est retourné.
 
 **Résultat obtenu :** à remplir à l'exécution.
 
@@ -262,7 +286,7 @@ Le jeu de données contient :
 
 **Étapes :**
 1. Julien consulte l'historique de A.
-2. Marc consulte les événements autorisés de cette même action.
+2. Marc consulte les événements autorisés de cette même action (étape de version ultérieure, REQ-018 ; non exigée pour la V1).
 3. Vérifier le document persisté E4.
 
 **Résultat attendu :**
@@ -270,7 +294,7 @@ Le jeu de données contient :
 - L'ancien et le nouvel assigné sont conservés dans le document persisté.
 - L'événement E4 est distinct des autres événements.
 - Les événements antérieurs à E4 restent inchangés.
-- Aucune information relative au risque traité n'est transmise à Marc.
+- Version ultérieure uniquement : Marc consulte les événements autorisés, et aucune information relative au risque traité ne lui est transmise.
 
 **Résultat obtenu :** à remplir à l'exécution.
 
@@ -417,28 +441,26 @@ Le jeu de données contient :
 
 **Résultat obtenu :** à remplir à l'exécution.
 
-## TC-15 — Visibilité provisoire des commentaires libres
+## TC-15 — Transmission des commentaires lors d'une réassignation
 
-**Scénario source :** SC-03 et QO-ACTION-03-01.
+**Scénario source :** SPEC-ACTION-04, SC-04 ; QO-ACTION-03-01 fermée (CR-03/Q62, CR-03/Q66).
 
 **Données d'entrée :**
 - Action A actuellement assignée à Marc.
-- Commentaire ajouté par Thomas avant la réassignation.
-- Commentaire ajouté par Julien.
+- Commentaire partagé ajouté par Thomas avant la réassignation.
+- Commentaire partagé ajouté par Julien.
+- Commentaire réservé au bureau ajouté par Julien.
 - Commentaire ajouté par Marc.
 
 **Étapes :**
-1. Julien consulte l'historique.
-2. Marc consulte l'historique de A.
+1. Julien consulte les commentaires et l'historique de A.
+2. Marc consulte les commentaires de A.
 3. Examiner les données retournées par l'API à Marc.
 
 **Résultat attendu :**
-- Julien peut consulter les trois commentaires.
-- Marc peut consulter son propre commentaire.
-- Les contenus des commentaires de Thomas et de Julien ne sont pas transmis à Marc.
-- Les autres événements métier autorisés restent accessibles.
+- Julien peut consulter les quatre commentaires.
+- Marc peut consulter le commentaire de Thomas, le commentaire partagé de Julien et son propre commentaire.
+- Le commentaire réservé au bureau n'est pas transmis à Marc, ni son contenu, ni son identifiant, ni aucune métadonnée révélant son existence.
 - Aucun contenu relatif aux risques ou aux points faibles du club n'est retourné.
-
-Ce résultat correspond à la règle de confidentialité provisoire définie dans SPEC-ACTION-03. Il devra être réévalué après la réponse du client à QO-ACTION-03-01.
 
 **Résultat obtenu :** à remplir à l'exécution.

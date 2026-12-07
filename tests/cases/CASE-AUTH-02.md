@@ -2,7 +2,7 @@
 
 **Spec couverte :** SPEC-AUTH-03
 **Exigences :** REQ-102, REQ-014
-**Version :** 2.2
+**Version :** 2.3
 
 ## Conditions d'exécution
 
@@ -287,5 +287,24 @@ Les informations relatives aux risques sont réservées aux administrateurs.
 - Les opérations protégées ne sont pas exécutées lorsque les droits ne peuvent pas être vérifiés.
 - Aucune donnée protégée n'est retournée.
 - Aucun changement métier non autorisé n'est enregistré.
+
+**Résultat obtenu :** à remplir à l'exécution.
+
+## TC-12 — Ancienne session après réactivation du compte
+
+**Scénario source :** SC-08 ; SPEC-AUTH-05, SC-10.
+
+**Préparation :**
+- Paul ouvre une session alors que son compte est actif.
+- Son compte est désactivé, puis réactivé par Julien.
+
+**Étapes :**
+1. Utiliser l'ancienne session de Paul après la réactivation.
+2. Tenter d'accéder à une fonctionnalité protégée et à une action qui lui était assignée avant son départ.
+
+**Résultat attendu :**
+- L'ancienne session reste invalide, même si le compte est redevenu actif.
+- Aucune donnée protégée n'est retournée.
+- Paul doit s'authentifier avec son nouveau mot de passe provisoire.
 
 **Résultat obtenu :** à remplir à l'exécution.

@@ -2,7 +2,7 @@
 
 **Spec couverte :** SPEC-ACTION-02
 **Exigences :** REQ-007, REQ-011
-**Version :** 2.2
+**Version :** 2.3
 
 ## Conditions d'exécution
 
@@ -34,9 +34,9 @@ Toutes les dates et heures du jeu d'essai sont exprimées dans le fuseau horaire
 |---|---|---|---|---|---|---|
 | A | Vérifier les sauvegardes | PC accueil | 15/09/2026 | TODO | Thomas | Aujourd'hui |
 | B | Mettre à jour l'antivirus | PC accueil | 14/09/2026 | TODO | Thomas | En retard |
-| C | Contrôler les accès au local | Local | 16/09/2026 | TODO | Thomas | Cette semaine |
+| C | Contrôler les accès au local | Local | 16/09/2026 | TODO | Thomas | 7 jours suivants |
 | D | Changer le mot de passe admin | PC bureau | 15/09/2026 | DONE | Thomas | Aucun |
-| E | Vérifier l'onduleur | PC accueil | 20/09/2026 | TODO | Thomas | Cette semaine |
+| E | Vérifier l'onduleur | PC accueil | 20/09/2026 | TODO | Thomas | 7 jours suivants |
 | F | Sauvegarder la comptabilité | PC bureau | 10/09/2026 | TODO | Julien | En retard (hors page Thomas) |
 
 ### Données historiques
@@ -72,7 +72,7 @@ Sauf indication contraire, aucune modification d'échéance, réassignation ou r
 
 **Résultat obtenu :** à remplir à l'exécution.
 
-## TC-02 — Marquage automatique à J+1
+## TC-02 — Marquage automatique le lendemain de l'échéance
 
 **Scénario source :** SC-01
 
@@ -120,7 +120,7 @@ Sauf indication contraire, aucune modification d'échéance, réassignation ou r
 
 **Résultat obtenu :** à remplir à l'exécution.
 
-## TC-04 — Section « Cette semaine » sur la première page contributeur
+## TC-04 — Section « 7 jours suivants » sur la première page contributeur
 
 **Scénario source :** SC-04
 
@@ -132,10 +132,10 @@ Sauf indication contraire, aucune modification d'échéance, réassignation ou r
 **Étapes :**
 1. Thomas se connecte le 15/09/2026.
 2. Consulter sa première page.
-3. Examiner les actions de la section « Cette semaine ».
+3. Examiner les actions de la section « 7 jours suivants ».
 
 **Résultat attendu :**
-- La section « Cette semaine » contient C et E.
+- La section « 7 jours suivants » contient C et E.
 - Le libellé de l'actif associé à chaque action est visible.
 - Aucune information relative au risque traité n'est retournée.
 - Thomas peut marquer chacune de ces actions comme faite depuis cette page.
@@ -413,7 +413,7 @@ Chaque sous-cas est exécuté indépendamment, après réinitialisation des donn
 
 **Résultat attendu :**
 - B disparaît des sections « En retard ».
-- B apparaît dans la section « Cette semaine ».
+- B apparaît dans la section « 7 jours suivants ».
 - Le statut reste TODO.
 - L'historique enregistre l'ancienne et la nouvelle échéance.
 - Le passage en retard historique du 15/09/2026 reste visible.
@@ -430,7 +430,7 @@ Chaque sous-cas est exécuté indépendamment, après réinitialisation des donn
 3. Consulter l'historique de B.
 
 **Résultat attendu :**
-- B appartient à la section « Cette semaine ».
+- B appartient à la section « 7 jours suivants ».
 - B ne figure plus dans les sections « En retard ».
 - La modification d'échéance est enregistrée.
 - Le passage en retard historique du 15/09/2026 reste visible.
@@ -450,7 +450,7 @@ Chaque sous-cas est exécuté indépendamment, après réinitialisation des donn
 
 **Résultat attendu :**
 - B disparaît des sections « En retard ».
-- B n'apparaît ni dans « Aujourd'hui » ni dans « Cette semaine ».
+- B n'apparaît ni dans « Aujourd'hui » ni dans « 7 jours suivants ».
 - B reste accessible dans la liste des actions de Thomas.
 - B conserve son statut TODO.
 - L'historique enregistre l'ancienne échéance au 14/09/2026 et la nouvelle au 24/09/2026.
@@ -497,5 +497,31 @@ Chaque sous-cas est exécuté indépendamment, après réinitialisation des donn
 - Aucun e-mail n'est envoyé aux administrateurs ou aux contributeurs.
 - Les informations relatives aux échéances et aux retards restent visibles dans l'application.
 - Le passage en retard et la clôture ne déclenchent aucun envoi d'e-mail.
+
+**Résultat obtenu :** à remplir à l'exécution.
+
+## TC-12 — Échéances à venir sur le tableau de bord administrateur
+
+**Scénario source :** SC-12
+
+**Données d'entrée :**
+- Jeu de données de référence, date simulée : 15/09/2026 (J).
+- Préparation : ajouter l'action G, TODO, assignée à Marc, échéance au 22/09/2026 (J+7).
+- Préparation : ajouter l'action H, TODO, assignée à Marc, échéance au 23/09/2026 (J+8).
+
+**Étapes :**
+1. Julien ouvre son tableau de bord.
+2. Examiner l'ordre des sections de suivi des échéances.
+3. Examiner la section « Aujourd'hui et 7 jours suivants ».
+4. Consulter la liste des actions.
+
+**Résultat attendu :**
+- Les actions en retard B et F sont présentées en premier.
+- La section « Aujourd'hui et 7 jours suivants » contient A (J), C, E et G (J+7).
+- Il n'existe pas de section « Aujourd'hui » séparée pour l'administrateur.
+- Chaque action indique son libellé, son actif, son responsable, son statut et son échéance.
+- D, terminée, n'apparaît dans aucune section d'échéances.
+- H (J+8) n'apparaît pas dans la section des échéances à venir, mais reste accessible dans la liste des actions.
+- Le classement de A, C, E et G est cohérent avec celui de la première page des contributeurs concernés.
 
 **Résultat obtenu :** à remplir à l'exécution.

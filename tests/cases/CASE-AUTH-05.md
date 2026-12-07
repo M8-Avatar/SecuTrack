@@ -2,7 +2,7 @@
 
 **Spec couverte :** SPEC-AUTH-05
 **Exigences :** REQ-009, REQ-010, REQ-014
-**Version :** 2.2
+**Version :** 2.3
 
 ## Conditions d'exécution
 
@@ -319,7 +319,7 @@ Les historiques sont considérés comme encore compris dans leur durée de conse
 2. Vérifier l'état, le rôle et l'historique du compte.
 
 **Résultat attendu :**
-- La promotion est refusée selon la règle provisoire.
+- La promotion est refusée : la réactivation attribue toujours le rôle contributeur, et une promotion relève d'une décision distincte (CR-03/Q64).
 - Paul reste désactivé.
 - Son rôle reste CONTRIBUTOR.
 - Aucun événement de promotion réussie n'est enregistré.
@@ -374,5 +374,44 @@ Ils ne valident pas le futur mécanisme exceptionnel de reprise de la main.
 - Aucune fonctionnalité de suppression physique ordinaire ne remplace la désactivation.
 
 Ce test ne couvre pas les traitements de purge ou de suppression définitive liés à la politique de conservation des données.
+
+**Résultat obtenu :** à remplir à l'exécution.
+
+## TC-14 — Réactivation explicite d'un compte désactivé
+
+**Scénario source :** SC-10.
+
+**Préparation :**
+- Paul possède un compte désactivé, anciennement ADMIN, avec l'adresse paul@example.test.
+- Une action terminée lui était assignée avant son départ.
+- Aucune action active ne lui est encore assignée.
+- Une session ouverte par Paul avant sa désactivation est conservée pour le test.
+
+**Étapes :**
+1. Julien ouvre la fiche du compte de Paul et confirme explicitement sa réactivation.
+2. Vérifier l'identifiant, l'adresse e-mail, l'état et le rôle du compte.
+3. Tenter d'utiliser l'ancienne session de Paul.
+4. Paul tente de se connecter avec son ancien mot de passe définitif, puis se connecte avec le nouveau mot de passe provisoire.
+5. Vérifier que Paul ne peut pas accéder aux fonctionnalités métier avant le changement obligatoire du mot de passe.
+6. Paul définit un nouveau mot de passe conforme.
+7. Paul consulte sa liste d'actions.
+8. Paul tente d'accéder directement à son ancienne action terminée par l'API.
+9. Julien assigne une nouvelle action à Paul.
+10. Paul consulte cette nouvelle action.
+11. Julien tente de réactiver une seconde fois le même compte.
+12. Thomas, contributeur, tente de réactiver un autre compte désactivé par une requête directe à l'API.
+
+**Résultat attendu :**
+- Le compte existant est réutilisé avec le même identifiant utilisateur ; aucun doublon d'adresse e-mail n'est créé.
+- Le compte est actif, avec le rôle CONTRIBUTOR.
+- L'ancienne session reste invalide.
+- L'ancien mot de passe définitif est invalide.
+- Paul doit changer son mot de passe provisoire avant d'accéder aux fonctionnalités métier.
+- L'ancienne action terminée reste inaccessible à Paul après authentification complète, y compris par l'API.
+- La nouvelle action assignée est accessible à Paul.
+- Les administrateurs conservent l'attribution historique de l'ancienne action.
+- Un événement de réactivation est enregistré.
+- La seconde réactivation est refusée.
+- La demande de Thomas est refusée côté serveur.
 
 **Résultat obtenu :** à remplir à l'exécution.

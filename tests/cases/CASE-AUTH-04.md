@@ -2,7 +2,7 @@
 
 **Spec couverte :** SPEC-AUTH-04
 **Exigences :** REQ-104
-**Version :** 2.2
+**Version :** 2.3
 
 ## Conditions d'exécution
 
@@ -232,5 +232,27 @@ Les valeurs des mots de passe provisoires ne sont pas inscrites dans ce document
 - Son rôle reste ADMIN.
 - Le nombre d'administrateurs actifs reste inchangé.
 - Pierre retrouve ses permissions administratives après réalisation du parcours complet.
+
+**Résultat obtenu :** à remplir à l'exécution.
+
+## TC-10 — Expiration du mot de passe provisoire
+
+**Scénario source :** SC-07.
+
+**Préparation :**
+- Julien réinitialise le mot de passe de Thomas ; un mot de passe provisoire est généré.
+- L'horloge est simulée.
+
+**Étapes :**
+1. Thomas ouvre le parcours de changement obligatoire avant l'expiration.
+2. Simuler l'instant exact d'expiration du mot de passe provisoire.
+3. Thomas tente de finaliser le changement, puis de s'authentifier avec le mot de passe provisoire.
+4. Julien renouvelle l'accès provisoire de Thomas.
+5. Tenter d'utiliser l'ancien mot de passe provisoire.
+
+**Résultat attendu :**
+- Le mot de passe provisoire expiré est refusé côté serveur, y compris si le parcours d'initialisation était déjà ouvert.
+- Thomas doit demander un nouvel accès provisoire à un administrateur.
+- Le renouvellement invalide immédiatement l'ancien mot de passe provisoire et les sessions antérieures.
 
 **Résultat obtenu :** à remplir à l'exécution.

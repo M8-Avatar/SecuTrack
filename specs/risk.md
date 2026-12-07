@@ -1,7 +1,7 @@
 # Spécifications Fonctionnelles — Domaine RISK (Évaluation et Pilotage)
 
 **Domaine :** Calcul des risques et Tableau de bord synthétique
-**Exigences couvertes :** REQ-002, R-04
+**Exigences couvertes :** REQ-002, REQ-020, R-04
 
 ## SPEC-RISK-01 : Matrice d'évaluation nominale (Fondation)
 
@@ -46,3 +46,73 @@
   - Étant donné un scénario de risque ciblant le fichier « Dossiers d'inscription » (marqué avec des données personnelles)
   - Quand le système évalue l'Impact
   - Alors la note de l'axe Impact est automatiquement majorée de +1 point (plafonnée au score maximum de 4), augmentant mécaniquement la criticité finale du risque lors de la multiplication.
+## SPEC-RISK-04 — Saisie d'un scénario de risque
+
+**Version :** 2.3
+**Version cible :** V1
+**Exigences couvertes :** REQ-020
+**Sources :** CR-01/Q12, CR-02/Q18
+
+### Contexte
+
+Les administrateurs doivent pouvoir enregistrer les risques
+associés au patrimoine de l'association.
+
+Cette spécification couvre la saisie du scénario de risque.
+Les règles de calcul et de présentation de la criticité sont
+définies dans les autres spécifications du domaine RISK.
+
+### Scénarios
+
+#### SC-01 — Création d'un scénario de risque
+
+**Given** un administrateur actif et un actif existant
+**When** il renseigne la description du risque, l'actif concerné,
+la probabilité et l'impact
+**Then** le scénario de risque est enregistré
+**And** il est rattaché à l'actif sélectionné
+**And** sa criticité est calculée selon les règles existantes
+**And** le risque est consultable dans les interfaces administratives.
+
+**Source :** CR-01/Q12, CR-02/Q18.
+
+#### SC-02 — Validation des informations saisies
+
+**Given** un administrateur renseigne un scénario de risque
+**When** une information obligatoire est absente ou invalide
+**Then** la création est refusée
+**And** un message compréhensible indique les informations
+à corriger
+**And** aucun scénario incomplet n'est enregistré.
+
+La probabilité et l'impact respectent les échelles de 1 à 4.
+
+Le risque est obligatoirement associé à un actif existant.
+
+Un actif archivé ne peut pas être sélectionné pour créer
+un nouveau risque.
+
+**Source :** déduit — CR-01/Q12, cohérence du modèle de données.
+
+#### SC-03 — Refus de création par un contributeur
+
+**Given** un contributeur authentifié
+**When** il tente de créer un scénario de risque,
+y compris par une requête directe à l'API
+**Then** l'opération est refusée côté serveur
+**And** aucun scénario de risque n'est créé
+**And** aucune information administrative n'est retournée.
+
+**Source :** CR-01/Q05, CR-02/Q43.
+
+### Périmètre
+
+La saisie et le calcul de criticité constituent deux
+responsabilités distinctes.
+
+Cette spécification n'introduit pas de scanner automatique,
+d'analyse assistée par IA, d'historique des évaluations ou
+de workflow supplémentaire de validation des risques.
+
+La gestion détaillée de leur archivage ne relève pas
+de cette régularisation du besoin de saisie.

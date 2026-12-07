@@ -2,7 +2,7 @@
 
 **Spec couverte :** SPEC-UI-02
 **Exigences :** REQ-019
-**Version :** 2.2
+**Version :** 2.3
 
 ## Conditions d'exécution
 
@@ -54,6 +54,17 @@ Date de référence : 15/09/2026, fuseau Indian/Reunion.
 
 L'action A est donc en retard.
 
+### Commentaires
+
+| Action | Auteur | Visibilité | Contenu |
+|---|---|---|---|
+| A | Julien | Partagé | « Sauvegarde du mois d'août à contrôler en priorité. » |
+| A | Julien | Réservé au bureau | « Relancer le prestataire sur la facture impayée. » |
+
+### Liste volumineuse
+
+Pour TC-05 et TC-09, la liste des actions est complétée par des actions fictives, de sorte que la vue filtrée « actions de Thomas » produise plusieurs pages A4 à l'impression et, si la liste comporte une pagination à l'écran, plusieurs pages à l'écran.
+
 ## TC-01 — Impression du tableau de bord
 
 **Scénario source :** SC-01.
@@ -67,9 +78,10 @@ L'action A est donc en retard.
 4. Comparer les informations métier avec celles de l'écran consulté.
 
 **Résultat attendu :**
-- Les informations métier du tableau de bord restent présentes.
-- Les différents niveaux de criticité sont identifiables.
-- Les informations relatives aux actions en retard affichées sur le tableau de bord restent compréhensibles.
+- Le feu tricolore présente les catégories Critique, Majeur et Acceptable avec leurs effectifs.
+- Le compteur des actions en retard est présent.
+- Le résumé synthétique tient sur une page A4.
+- Aucune description détaillée des risques n'est présente.
 - Le rendu est lisible sur le format de papier retenu.
 
 **Résultat obtenu :** à remplir à l'exécution.
@@ -108,7 +120,8 @@ L'action A est donc en retard.
 - Les actions de la vue consultée restent identifiables.
 - Les libellés, échéances, statuts et assignés affichés restent lisibles.
 - A est identifiable comme étant en retard.
-- Les données imprimées correspondent à celles de la vue consultée.
+- Toutes les actions correspondant aux filtres sont présentes, indépendamment de la pagination de l'écran.
+- Aucun commentaire n'est présent.
 
 **Résultat obtenu :** à remplir à l'exécution.
 
@@ -135,16 +148,22 @@ L'action A est donc en retard.
 
 **Scénario source :** SC-05.
 
-**Préparation :** utiliser une vue contenant suffisamment de lignes pour nécessiter plusieurs pages A4.
+**Préparation :** liste volumineuse, filtrée sur les actions de Thomas, nécessitant plusieurs pages A4.
+
+Si la liste comporte une pagination à l'écran, consulter une page intermédiaire avant de déclencher l'impression.
+
+En l'absence de pagination à l'écran, utiliser une liste filtrée suffisamment volumineuse pour produire plusieurs pages physiques lors de l'impression.
 
 **Étapes :**
-1. Ouvrir l'aperçu avant impression.
-2. Consulter l'ensemble des pages produites.
-3. Comparer les informations imprimées avec les données de la vue consultée.
+1. Afficher la liste filtrée à l'écran.
+2. Ouvrir l'aperçu avant impression.
+3. Consulter l'ensemble des pages produites.
+4. Comparer les lignes imprimées avec l'ensemble des lignes filtrées.
 
 **Résultat attendu :**
-- Le contenu se répartit sur plusieurs pages.
-- Aucune ligne attendue n'est perdue.
+- Le contenu se répartit sur plusieurs pages papier.
+- Chaque action correspondant aux filtres apparaît exactement une fois.
+- Aucune action correspondant aux filtres n'est omise.
 - Les informations restent identifiables après les changements de page.
 - Aucune donnée essentielle n'est rendue illisible par la pagination.
 
@@ -161,14 +180,17 @@ L'action A est donc en retard.
 
 **Étapes :**
 1. Ouvrir l'impression de chaque écran concerné.
-2. Sélectionner une restitution en niveaux de gris.
+2. Sélectionner une restitution en noir et blanc ou en niveaux de gris.
 3. Examiner les indicateurs métier.
 
 **Résultat attendu :**
 - Les niveaux de criticité restent identifiables.
 - Les indications de sensibilité restent compréhensibles.
 - Le retard de A reste identifiable.
+- Les catégories du feu tricolore sont distinguées par des libellés et des symboles.
 - La compréhension ne dépend pas uniquement des différences de couleur.
+
+**Référence :** CR-03/Q65.
 
 **Résultat obtenu :** à remplir à l'exécution.
 
@@ -176,19 +198,21 @@ L'action A est donc en retard.
 
 **Scénario source :** SC-07.
 
-**Données d'entrée :** Thomas authentifié comme contributeur.
+**Données d'entrée :** Thomas authentifié comme contributeur, puis Julien authentifié comme administrateur.
 
 **Étapes :**
-1. Consulter une page contenant ses propres actions.
-2. Utiliser la fonction d'impression du navigateur.
+1. Thomas consulte une page contenant ses propres actions.
+2. Il utilise la fonction d'impression du navigateur.
 3. Examiner les données chargées et le contenu imprimable.
-4. Vérifier que les écrans administratifs restent inaccessibles.
+4. Vérifier que les écrans administratifs restent inaccessibles pour Thomas.
+5. Julien imprime la liste des actions.
 
 **Résultat attendu :**
 - Seules les informations autorisées pour Thomas sont présentes.
 - Les informations relatives aux risques traités ne sont pas transmises.
 - Les données administratives globales ne sont pas chargées.
 - L'impression ne modifie pas les permissions.
+- Aucune impression, pour Thomas comme pour Julien, ne contient de commentaire ni de détail des risques.
 - L'absence de présentation d'impression spécifique au contributeur ne constitue pas un échec de ce test.
 
 **Résultat obtenu :** à remplir à l'exécution.
@@ -212,21 +236,27 @@ L'action A est donc en retard.
 
 ## TC-09 — Impression d'une vue filtrée ou paginée
 
-**Scénario source :** cas limites.
+**Scénario source :** SC-03 et cas limites.
 
-**Préparation :** liste comportant plusieurs pages et permettant un filtrage des actions.
+**Préparation :** liste volumineuse, permettant un filtrage des actions.
+
+Si la liste comporte une pagination à l'écran, consulter une page intermédiaire avant de déclencher l'impression.
+
+En l'absence de pagination à l'écran, utiliser une liste filtrée suffisamment volumineuse pour produire plusieurs pages physiques lors de l'impression.
 
 **Étapes :**
-1. Appliquer un filtre.
-2. Consulter une page de résultats.
+1. Appliquer le filtre « actions de Thomas ».
+2. Si la liste est paginée à l'écran, consulter une page intermédiaire.
 3. Ouvrir l'aperçu avant impression.
-4. Comparer les actions imprimées avec celles de la page consultée.
+4. Comparer les actions imprimées avec l'ensemble des actions filtrées.
 
 **Résultat attendu :**
 - Les filtres appliqués sont respectés.
 - Les actions exclues par le filtre ne sont pas ajoutées.
-- Seules les données de la page consultée sont concernées.
-- L'impression ne devient pas un export exhaustif de la liste.
+- Toutes les actions filtrées sont présentes, y compris celles des éventuelles pages d'écran non consultées.
+- Chaque action correspondant aux filtres apparaît exactement une fois.
+- Aucune action correspondant aux filtres n'est omise.
+- L'impression ne devient pas un export exhaustif de la liste non filtrée.
 
 **Résultat obtenu :** à remplir à l'exécution.
 
@@ -282,5 +312,24 @@ L'action A est donc en retard.
 - L'annulation ne modifie aucune donnée métier.
 - L'impression ne modifie aucune donnée métier.
 - Les commandes et fonctionnalités interactives restent utilisables après le retour à l'écran.
+
+**Résultat obtenu :** à remplir à l'exécution.
+
+## TC-13 — Exclusion des informations confidentielles
+
+**Scénario source :** SC-09.
+
+**Données d'entrée :** Julien authentifié ; action A avec un commentaire partagé et un commentaire réservé au bureau.
+
+**Étapes :**
+1. Julien consulte le détail de A et vérifie que les deux commentaires sont affichés à l'écran.
+2. Il ouvre la présentation imprimable de la liste des actions, puis celle du tableau de bord.
+3. Examiner le contenu imprimable et les données reçues pour la construire.
+
+**Résultat attendu :**
+- Aucun des deux commentaires n'est présent dans le contenu imprimable.
+- Le commentaire réservé au bureau est totalement absent du contenu imprimable, y compris des éléments masqués.
+- Aucune description détaillée de risque ou de point faible n'est présente.
+- Les indicateurs agrégés du feu tricolore restent visibles.
 
 **Résultat obtenu :** à remplir à l'exécution.

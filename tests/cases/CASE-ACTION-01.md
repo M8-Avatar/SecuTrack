@@ -2,7 +2,7 @@
 
 **Spec couverte :** SPEC-ACTION-01
 **Exigences :** REQ-004, REQ-005, REQ-015, REQ-102
-**Version :** 2.2
+**Version :** 2.3
 
 ## Conditions d'exécution
 
@@ -94,14 +94,15 @@ Les informations relatives aux risques sont utilisées pour préparer les donné
 
 **Résultat attendu :**
 - A apparaît dans la section « Aujourd'hui ».
-- B apparaît dans la section « Cette semaine ».
+- B apparaît dans la section « 7 jours suivants ».
 - D est accessible dans la liste des actions, mais pas dans les sections d'échéances de la première page.
 - E est identifiable comme terminée dans la liste et n'apparaît pas dans les sections d'échéances.
 - C n'est visible ni dans la première page ni dans la liste des actions de Thomas.
 - L'action C est pourtant active et possède la même échéance que A : son absence résulte du cloisonnement, non de son statut ou de son échéance.
 - Les actions affichent le libellé de leur actif concerné.
 - Aucune information relative aux risques traités n'est visible ni retournée par l'API.
-- Thomas peut marquer ses actions actives comme terminées et ajouter des commentaires.
+- Thomas peut commencer, interrompre ou terminer ses actions selon les transitions autorisées.
+- Il peut consulter et ajouter des commentaires selon les règles de SPEC-ACTION-04.
 - Il ne dispose pas de mécanisme permettant de modifier le contenu de ses tâches.
 
 **Résultat obtenu :** à remplir à l'exécution.
@@ -125,6 +126,7 @@ Les informations relatives aux risques sont utilisées pour préparer les donné
 - A disparaît de la section « Aujourd'hui ».
 - A et D restent identifiables comme terminées dans la liste des actions.
 - Chaque historique contient un événement de changement de statut indiquant l'ancien statut, le nouveau statut, Thomas comme auteur et la date de l'opération.
+- La date et l'heure effectives de clôture de A et de D sont conservées.
 
 **Résultat obtenu :** à remplir à l'exécution.
 
@@ -172,7 +174,7 @@ Les informations relatives aux risques sont utilisées pour préparer les donné
 - Le commentaire est enregistré.
 - Son auteur est Thomas.
 - Sa date d'ajout est conservée.
-- Le commentaire est visible selon les règles de consultation de l'historique.
+- Le commentaire est enregistré comme partagé et visible selon les règles de SPEC-ACTION-04.
 - Un événement d'ajout de commentaire est présent dans l'historique.
 - Le statut et le contenu de l'action restent inchangés.
 
@@ -196,8 +198,6 @@ Les informations relatives aux risques sont utilisées pour préparer les donné
 | Modifier directement l'actif associé | A | Refus |
 | Modifier l'échéance | A | Refus |
 | Modifier l'assigné | A | Refus |
-| Passer de TODO à IN_PROGRESS | A | Refus |
-| Passer de IN_PROGRESS à TODO | D | Refus |
 | Rouvrir une action terminée vers TODO | E | Refus |
 | Rouvrir une action terminée vers IN_PROGRESS | E | Refus |
 | Consulter le détail | C | Refus |
@@ -210,7 +210,7 @@ Les informations relatives aux risques sont utilisées pour préparer les donné
 - Aucune donnée relative à l'action C n'est retournée à Thomas.
 - Aucun événement métier de modification n'est ajouté aux historiques concernés.
 
-Les refus de transition sont évalués selon la règle provisoire définie dans SPEC-ACTION-01, en attente de la réponse à QO-ACTION-01-01.
+Les refus de transition appliquent la règle validée en CR-03/Q60 : seule la réouverture d'une action terminée est refusée au contributeur. Les transitions TODO → IN_PROGRESS et IN_PROGRESS → TODO sont autorisées (TC-12).
 
 **Résultat obtenu :** à remplir à l'exécution.
 
@@ -323,5 +323,27 @@ Les refus de transition sont évalués selon la règle provisoire définie dans 
 - Aucune nouvelle action n'est assignée à Marc.
 - A reste assignée à Thomas.
 - Aucun événement métier de réassignation réussie n'est ajouté à l'historique de A.
+
+**Résultat obtenu :** à remplir à l'exécution.
+
+## TC-12 — Avancement et interruption par le contributeur
+
+**Scénario source :** SC-10.
+
+**Données d'entrée :**
+- A : TODO, assignée à Thomas.
+
+**Étapes :**
+1. Thomas indique avoir commencé l'action A.
+2. Vérifier le statut de A et son historique.
+3. Thomas indique avoir interrompu son travail, sans laisser de commentaire.
+4. Vérifier le statut de A, son historique et son classement sur sa première page.
+
+**Résultat attendu :**
+- A passe de TODO à IN_PROGRESS, puis de IN_PROGRESS à TODO.
+- Les deux transitions sont acceptées sans commentaire.
+- L'historique contient deux événements de changement de statut effectifs, avec Thomas comme auteur.
+- Le classement de A selon son échéance est recalculé.
+- Aucune date de clôture n'est enregistrée.
 
 **Résultat obtenu :** à remplir à l'exécution.

@@ -1,19 +1,19 @@
 # Spécifications Fonctionnelles — Domaine UI (Interfaces utilisateur)
 
 **Domaine :** Adaptation mobile et impression des écrans principaux.
-**Version :** 2.2
+**Version :** 2.3
 **Exigences couvertes :** REQ-012, REQ-019
 
 ## SPEC-UI-01 — Parcours mobile simplifié du contributeur
 
-**Version :** 2.2
+**Version :** 2.3
 
 **Exigences couvertes :**
 - REQ-012
 
-**Règles métier :** R-03, R-05, R-06, R-07
+**Règles métier :** R-03, R-05, R-06, R-07, R-19, R-20
 **Contraintes :** CT-02, CT-06, CT-07
-**Sources :** CR-02/Q17, CR-02/Q23, CR-02/Q38, CR-02/Q39, CR-02/Q43, CR-02/Q44
+**Sources :** CR-02/Q17, CR-02/Q23, CR-02/Q38, CR-02/Q39, CR-02/Q41, CR-02/Q43, CR-02/Q44, CR-03/Q60, CR-03/Q62
 
 ### Contexte
 
@@ -43,12 +43,15 @@ Le parcours mobile prioritaire comprend :
 - la première page du contributeur ;
 - la consultation de ses actions ;
 - la consultation du détail d'une action ;
-- la clôture d'une action ;
+- le démarrage, l'interruption et la clôture d'une tâche ;
+- la consultation des commentaires partagés ;
+- la rédaction d'un commentaire ;
+- le signalement d'une erreur de clôture, sans réouverture de la tâche par le contributeur ;
 - la déconnexion.
 
 Les permissions, les transitions de statut, les échéances et les règles de confidentialité restent identiques à celles définies dans les domaines AUTH et ACTION.
 
-Le commentaire et la consultation des événements autorisés de l'historique restent des fonctionnalités du contributeur. Leur optimisation mobile complète ne constitue toutefois pas une condition supplémentaire imposée par cette spécification.
+Les commentaires réservés au bureau ne sont jamais transmis au contributeur, quel que soit l'appareil utilisé.
 
 ### Scénarios
 
@@ -77,7 +80,7 @@ Si un changement obligatoire de mot de passe est requis, celui-ci doit égalemen
 **And** les informations nécessaires restent lisibles sans défilement horizontal de la page
 **And** les retards ne sont pas distingués uniquement par la couleur.
 
-**Source :** CR-02/Q17, CR-02/Q23, CR-02/Q38.
+**Source :** CR-02/Q17, CR-02/Q23, CR-02/Q38, CR-02/Q41, CT-06.
 
 #### SC-03 — Consultation de la liste et du détail des actions
 
@@ -122,13 +125,13 @@ Si un changement obligatoire de mot de passe est requis, celui-ci doit égalemen
 **Given** un contributeur utilise SecuTrack depuis son smartphone
 **When** il consulte ses actions ou demande une opération métier
 **Then** les mêmes règles d'autorisation que sur ordinateur sont appliquées
-**And** seules les actions actuellement assignées au contributeur sont accessibles
+**And** seules les actions actuellement assignées au contributeur, pour lesquelles il dispose d'une autorisation d'accès valide, sont accessibles
 **And** aucune information relative aux risques traités ne lui est transmise
 **And** les fonctionnalités administratives ne lui sont pas accessibles.
 
 L'adaptation mobile ne constitue pas un mécanisme de sécurité distinct. Les contrôles restent effectués côté serveur.
 
-**Source :** CR-02/Q38, CR-02/Q43, R-03, CT-02.
+**Source :** CR-02/Q38, CR-02/Q43, CR-03/Q64, R-03, CT-02.
 
 #### SC-07 — Lisibilité du parcours mobile
 
@@ -139,7 +142,7 @@ L'adaptation mobile ne constitue pas un mécanisme de sécurité distinct. Les c
 **And** aucune interaction essentielle ne nécessite le survol d'un élément avec une souris
 **And** aucun défilement horizontal de la page n'est nécessaire pour effectuer le parcours.
 
-**Source :** déduit — CR-02/Q38, CR-02/Q39, CR-02/Q40.
+**Source :** déduit — CR-02/Q38, CR-02/Q39, CR-02/Q40, CR-02/Q41, CT-06.
 **Justification :** rendre vérifiable le caractère utilisable du parcours mobile.
 
 #### SC-08 — Déconnexion depuis un smartphone
@@ -157,14 +160,17 @@ L'adaptation mobile ne constitue pas un mécanisme de sécurité distinct. Les c
 
 Les dimensions suivantes sont retenues comme références de test :
 
-| Configuration | Largeur de la zone d'affichage |
+| Largeur | Justification |
 |---|---|
-| Smartphone compact | 320 pixels CSS |
-| Smartphone courant | 390 pixels CSS |
+| 320 px CSS | WCAG 1.4.10 « Redistribution » et RGAA 10.11. |
+| 390 px CSS | Configuration de smartphone courant retenue pour la recette. |
+| Zoom à 400 % | Vérification de la redistribution à partir d'une largeur initiale de 1 280 px CSS. |
 
 Les vérifications sont réalisées en orientation portrait.
 
-Ces dimensions constituent des critères de conception et de recette déduits du besoin. Elles ne correspondent pas à des dimensions explicitement imposées par le client.
+Ces dimensions constituent des critères de conception et de recette. Elles ne correspondent pas à des dimensions explicitement imposées par le client.
+
+**Références :** [WCAG 2.2 — 1.4.10 Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow), [RGAA — critères et tests](https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/).
 
 La validation de ces critères ne constitue pas une déclaration de conformité réglementaire en matière d'accessibilité.
 
@@ -213,13 +219,13 @@ Les références précises aux maquettes seront renseignées lors de leur réali
 
 ## SPEC-UI-02 — Impression lisible des écrans principaux
 
-**Version :** 2.2
+**Version :** 2.3
 
 **Exigences couvertes :**
 - REQ-019
 
 **Contraintes :** CT-02, CT-06
-**Sources :** CR-02/Q40, CR-02/Q41, CR-02/Q46
+**Sources :** CR-02/Q40, CR-02/Q41, CR-02/Q46, CR-03/Q65, CR-03/Q66
 
 ### Contexte
 
@@ -245,9 +251,21 @@ Les écrans administratifs concernés sont :
 - la cartographie des actifs ;
 - la liste des actions correctives.
 
-L'impression concerne les données de l'écran consulté et respecte les éventuels filtres appliqués.
+L'impression comprend toutes les lignes correspondant aux filtres sélectionnés, y compris celles qui ne sont pas présentes sur la page actuellement affichée.
 
 Elle ne constitue pas un export exhaustif de l'ensemble de la base de données.
+
+Contenu attendu des présentations imprimables :
+
+- **Tableau de bord :** feu tricolore restitué par des libellés et des symboles distincts, lisibles en noir et blanc, avec les effectifs par catégorie et le compteur des actions en retard. Aucun détail des risques.
+- **Inventaire des actifs :** inventaire administratif, sans scénarios de risques ni commentaires.
+- **Liste des actions :** toutes les lignes filtrées, même sur plusieurs pages. Aucun commentaire.
+
+La présentation imprimable est construite à partir d'une sélection explicite des champs autorisés, avec une réponse serveur dédiée aux données imprimables lorsque cela est nécessaire. Masquer les commentaires par une règle de style d'impression ne suffit pas.
+
+Cela ne constitue pas un générateur de rapports PDF : le navigateur reste chargé de l'impression.
+
+Il n'est pas possible d'empêcher un administrateur autorisé de réaliser une capture d'écran, une copie manuelle ou d'imprimer un contenu externe à cette présentation.
 
 ### Scénarios
 
@@ -255,12 +273,12 @@ Elle ne constitue pas un export exhaustif de l'ensemble de la base de données.
 
 **Given** un administrateur actif consulte son tableau de bord
 **When** il utilise la fonction d'impression du navigateur
-**Then** les informations métier du tableau de bord sont présentes dans l'aperçu avant impression
-**And** les indicateurs de criticité restent compréhensibles
-**And** les informations relatives aux retards affichés restent identifiables
+**Then** le feu tricolore est présent dans l'aperçu avant impression avec les catégories Critique, Majeur et Acceptable et leurs effectifs
+**And** le compteur des actions en retard est présent
+**And** le résumé synthétique tient sur une page A4
 **And** la présentation est lisible sur papier.
 
-**Source :** CR-02/Q46.
+**Source :** CR-02/Q46, CR-03/Q65.
 
 #### SC-02 — Impression de la cartographie des actifs
 
@@ -269,20 +287,21 @@ Elle ne constitue pas un export exhaustif de l'ensemble de la base de données.
 **Then** les informations métier présentes dans la vue consultée restent lisibles
 **And** les libellés des actifs sont identifiables
 **And** les indications relatives aux données sensibles restent compréhensibles lorsqu'elles figurent dans cette vue
+**And** aucune description détaillée des risques n'est présente
 **And** les informations essentielles ne sont pas masquées ou tronquées par la présentation d'impression.
 
-**Source :** CR-02/Q46.
+**Source :** CR-02/Q46, CR-03/Q65.
 **Justification :** adapter l'impression aux informations métier de la cartographie.
 
 #### SC-03 — Impression de la liste des actions
 
 **Given** un administrateur actif consulte la liste des actions
 **When** il utilise la fonction d'impression du navigateur
-**Then** les actions présentes dans la vue consultée sont identifiables
+**Then** toutes les actions correspondant aux filtres sont présentes, indépendamment de la pagination de l'écran
 **And** les informations métier affichées, notamment les libellés, échéances, statuts et assignés, restent lisibles
 **And** les indications de retard restent compréhensibles sur papier.
 
-**Source :** CR-02/Q46.
+**Source :** CR-02/Q46, CR-03/Q65.
 
 #### SC-04 — Adaptation de la présentation au papier
 
@@ -300,11 +319,12 @@ Elle ne constitue pas un export exhaustif de l'ensemble de la base de données.
 
 **Given** un écran imprimable contient davantage d'informations qu'une seule page ne peut en contenir
 **When** l'administrateur ouvre l'aperçu avant impression
-**Then** le contenu peut se répartir sur plusieurs pages
-**And** aucune donnée métier essentielle de la vue imprimée n'est perdue lors des changements de page
+**Then** le contenu peut se répartir sur plusieurs pages papier
+**And** ni la pagination de la liste à l'écran ni la pagination physique sur papier n'entraîne la perte d'une ligne attendue
+**And** aucune ligne n'est imprimée en double
 **And** les lignes et informations restent identifiables.
 
-**Source :** déduit — CR-02/Q46.
+**Source :** CR-03/Q65 ; déduit — CR-02/Q46.
 **Justification :** préserver la lisibilité lorsque la quantité de données augmente.
 
 #### SC-06 — Lisibilité sans impression couleur
@@ -314,7 +334,7 @@ Elle ne constitue pas un export exhaustif de l'ensemble de la base de données.
 **Then** ces indications restent compréhensibles grâce à leurs libellés ou autres repères visuels
 **And** la compréhension ne dépend pas exclusivement de la couleur.
 
-**Source :** déduit — CR-02/Q41, CR-02/Q46.
+**Source :** CR-03/Q65 ; déduit — CR-02/Q41, CR-02/Q46.
 **Justification :** garantir une restitution compréhensible sur une imprimante monochrome.
 
 #### SC-07 — Respect des droits d'accès lors de l'impression
@@ -323,11 +343,12 @@ Elle ne constitue pas un export exhaustif de l'ensemble de la base de données.
 **When** il utilise la fonction d'impression du navigateur
 **Then** seules les informations auxquelles il dispose d'un accès autorisé peuvent être présentes dans le contenu imprimable
 **And** aucune donnée administrative supplémentaire n'est chargée pour les besoins de l'impression d'un écran contributeur
-**And** aucune information relative aux risques traités n'est transmise à un contributeur.
+**And** aucune information relative aux risques traités n'est transmise à un contributeur
+**And** aucun commentaire ni détail des risques n'est présent dans le contenu imprimable.
 
 La fonction d'impression du navigateur reste utilisable sur les pages accessibles au contributeur. Cette spécification n'impose pas de présentation d'impression dédiée pour ses écrans.
 
-**Source :** déduit — CR-02/Q43, CR-02/Q46, CT-02.
+**Source :** CR-03/Q65 ; déduit — CR-02/Q43, CR-02/Q46, CT-02.
 **Justification :** l'impression ne doit pas introduire un accès supplémentaire aux données.
 
 #### SC-08 — Respect du périmètre sans export dédié
@@ -340,6 +361,17 @@ La fonction d'impression du navigateur reste utilisable sur les pages accessible
 L'éventuelle possibilité offerte par le navigateur d'enregistrer son impression dans un fichier PDF ne constitue pas une fonctionnalité d'export développée dans SecuTrack.
 
 **Source :** CR-02/Q46.
+
+#### SC-09 — Exclusion des informations confidentielles
+
+**Given** un écran administratif comporte des informations autorisées à l'écran mais exclues du périmètre imprimable
+**When** l'utilisateur ouvre la présentation imprimable
+**Then** aucun commentaire partagé ou réservé au bureau n'est présent dans le contenu imprimable
+**And** aucune description détaillée de risque ou de point faible n'est présente
+**And** les indicateurs agrégés du feu tricolore restent visibles
+**And** la présentation respecte les droits de l'utilisateur.
+
+**Source :** CR-03/Q65, CR-03/Q66.
 
 ### Critères de validation de l'impression
 
@@ -357,23 +389,27 @@ Ces critères constituent des décisions de conception déduites du besoin d'uti
 - **Libellé long :** les informations essentielles ne sont pas tronquées de manière irréversible.
 - **Contenu sur plusieurs pages :** la pagination ne provoque pas de perte d'information.
 - **Impression monochrome :** les indications métier ne reposent pas uniquement sur la couleur.
-- **Vue filtrée :** l'impression respecte les filtres de la vue consultée.
-- **Liste paginée :** seule la page de données consultée est concernée par l'impression, sauf évolution ultérieure du périmètre.
+- **Vue filtrée :** l'impression comprend toutes les lignes correspondant aux filtres de la vue consultée.
+- **Liste paginée à l'écran :** toutes les lignes filtrées sont imprimées, y compris celles des autres pages de l'écran.
 - **Annulation de l'impression :** aucune donnée métier n'est modifiée.
 - **Retour à l'écran après impression :** les fonctionnalités interactives restent utilisables.
-
-Le périmètre limité à la page consultée constitue une décision de conception déduite de CR-02/Q46. Aucun export exhaustif n'a été demandé.
 
 ### Ce que la spec ne couvre pas
 
 - Les exports CSV.
 - Les rapports PDF générés par l'application.
 - Les modèles de rapports personnalisables.
-- L'impression groupée de toutes les pages d'une liste paginée.
 - L'impression automatique ou planifiée.
 - L'envoi de documents par e-mail.
 - La gestion des imprimantes et de leurs pilotes.
 - La maîtrise de la diffusion physique des documents après impression.
+
+### Questions arbitrées
+
+- **QO-UI-02-01 — Fermée (CR-03/Q65, CR-03/Q66).**
+  L'impression comprend toutes les lignes correspondant aux filtres sélectionnés, y compris celles qui ne sont pas présentes sur la page actuellement affichée.
+  Les commentaires et les descriptions détaillées des risques sont exclus.
+  Les impressions restent compréhensibles en noir et blanc.
 
 ### Maquettes associées
 
