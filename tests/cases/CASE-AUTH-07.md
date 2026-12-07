@@ -2,7 +2,8 @@
 
 **Spec couverte :** SPEC-AUTH-07
 **Exigences :** REQ-017
-**Version :** 2.2
+**Version :** 2.3
+**Version cible :** ultérieure
 
 ## Conditions d'exécution
 

@@ -2,7 +2,7 @@
 
 **Spec couverte :** SPEC-AUTH-01
 **Exigences :** REQ-009, REQ-010, REQ-103
-**Version :** 2.2
+**Version :** 2.3
 
 ## Conditions d'exécution
 
@@ -187,6 +187,7 @@ Lorsqu'un test nécessite un seul administrateur actif, le jeu de données est p
 - Le compte de Paul reste désactivé.
 - Aucun doublon d'adresse e-mail n'est créé.
 - Aucun événement de création réussie n'est enregistré.
+- Le retour d'un ancien bénévole, comme Paul, se traite désormais par la réactivation de son compte existant (SPEC-AUTH-05, SC-10 ; CASE-AUTH-05, TC-14), et non par une nouvelle création.
 
 **Résultat obtenu :** à remplir à l'exécution.
 

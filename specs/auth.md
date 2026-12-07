@@ -2,13 +2,13 @@
 
 **Domaine :** Authentification, gestion des comptes, contrôle des accès et traçabilité des opérations de compte.
 
-**Version :** 2.2
+**Version :** 2.3
 
 **Exigences couvertes :** REQ-009, REQ-010, REQ-013, REQ-014, REQ-017, REQ-102, REQ-103, REQ-104, REQ-105
 
 ## SPEC-AUTH-01 — Création centralisée des comptes
 
-**Version :** 2.2
+**Version :** 2.3
 
 **Exigences couvertes :**
 - REQ-009
@@ -119,7 +119,7 @@ La présence ou l'absence d'une route particulière ne constitue pas à elle seu
 
 ### Cas limites
 
-- **Adresse e-mail déjà utilisée :** la création est refusée, y compris si le compte existant est désactivé. Cette règle découle de l'utilisation de l'adresse e-mail comme identifiant de connexion et de la contrainte d'unicité du modèle de données. Elle s'applique également lorsqu'un ancien bénévole revient dans l'association. Les modalités de récupération de son accès restent soumises à QO-AUTH-05-01.
+- **Adresse e-mail déjà utilisée :** la création est refusée, y compris si le compte existant est désactivé. Cette règle découle de l'utilisation de l'adresse e-mail comme identifiant de connexion et de la contrainte d'unicité du modèle de données. Elle s'applique également lorsqu'un ancien bénévole revient dans l'association : l'administrateur est alors orienté vers la réactivation du compte existant (SPEC-AUTH-05, SC-10).
 - **Données obligatoires manquantes :** la création est refusée.
 - **Rôle inconnu :** la création est refusée.
 - **Compte administrateur désactivé :** il ne compte pas parmi les administrateurs actifs disposant d'un accès total.
@@ -537,14 +537,14 @@ Le mécanisme exceptionnel de reprise de la main fera l'objet d'une décision d'
 
 ## SPEC-AUTH-04 — Cycle de vie du mot de passe
 
-**Version :** 2.2
+**Version :** 2.3
 
 **Exigences couvertes :**
 - REQ-104
 
 **Règles métier :** R-01
 **Contraintes :** CT-03, CT-10
-**Sources :** CR-01/Q13, CR-02/Q37
+**Sources :** CR-01/Q13, CR-02/Q37, CR-03/Q63
 
 ### Contexte
 
@@ -554,7 +554,7 @@ La version précédente de cette spécification prévoit l'utilisation d'un mot 
 
 Ces mécanismes sont conservés comme décisions de conception déduites du fonctionnement centralisé des comptes et de l'absence d'e-mails transactionnels.
 
-Le client n'a pas explicitement validé les modalités de transmission, de changement ou de réinitialisation des mots de passe.
+Lors du CR-03, le client a validé la remise et la réinitialisation des accès par les administrateurs, de manière autonome, ainsi que la durée de validité limitée du mot de passe provisoire (CR-03/Q63). Les mesures techniques de génération, de transmission et de vérification d'identité sont définies dans ADR-005.
 
 ### Définitions
 
@@ -573,7 +573,7 @@ Le client n'a pas explicitement validé les modalités de transmission, de chang
 **And** aucun mot de passe n'est conservé en clair
 **And** aucun e-mail automatique n'est envoyé.
 
-Les modalités de génération et de remise du mot de passe provisoire restent à confirmer.
+Les modalités techniques de génération et de transmission du mot de passe provisoire sont définies dans ADR-005.
 
 **Source :** déduit — CR-01/Q13, CR-02/Q37.
 
@@ -636,6 +636,26 @@ Les modalités de génération et de remise du mot de passe provisoire restent �
 **Source :** déduit — CR-02/Q30, CR-02/Q33.
 **Justification :** ne pas confondre récupération du mot de passe et autorisation d'accès à l'application.
 
+#### SC-07 — Expiration du mot de passe provisoire
+
+**Given** un utilisateur possède un mot de passe provisoire
+**When** sa durée de validité est dépassée
+**Then** ce mot de passe ne permet plus d'obtenir un accès
+aux fonctionnalités protégées
+**And** l'utilisateur doit demander un nouvel accès provisoire
+à un administrateur.
+
+La durée de validité est contrôlée côté serveur, y compris
+pendant le parcours de changement obligatoire.
+
+Le renouvellement invalide immédiatement l'ancien
+mot de passe provisoire et les sessions antérieures.
+
+La durée exacte et le mécanisme de sécurité sont définis
+dans ADR-005.
+
+**Source :** CR-03/Q63, CR-03/Q66.
+
 ### Cas limites
 
 - **Nouveau mot de passe non conforme :** le changement est refusé et l'obligation de changement demeure.
@@ -648,18 +668,16 @@ Les modalités de génération et de remise du mot de passe provisoire restent �
 ### Ce que la spec ne couvre pas
 
 - La génération technique des mots de passe provisoires.
-- Leur durée de validité.
+- La durée exacte de leur validité, définie dans ADR-005.
 - Leur modalité définitive de transmission.
 - Le changement volontaire de mot de passe en dehors du parcours obligatoire.
 - La récupération exceptionnelle de l'accès lorsqu'aucun administrateur ne peut intervenir.
 
 Les mécanismes techniques d'initialisation, de réinitialisation et de révocation des sessions seront définis dans ADR-005.
 
-### Questions ouvertes
+### Questions arbitrées
 
-- **QO-AUTH-04-01 — Modalités de remise et de récupération du mot de passe.** Lors de la création d'un compte ou lorsqu'un utilisateur oublie son mot de passe, comment le client souhaite-t-il que l'accès soit remis à cet utilisateur ? Les comptes sont administrés manuellement et aucun e-mail transactionnel n'est prévu, mais les modalités pratiques n'ont pas été explicitement validées. À confirmer avec M. Payet lors du CR-03.
-
-Dans l'attente de cette confirmation, le principe du mot de passe provisoire avec changement obligatoire est conservé depuis la précédente version de cette spécification.
+- **QO-AUTH-04-01 — Fermée sur le plan fonctionnel (CR-03/Q63).** Les administrateurs remettent et réinitialisent les accès de manière autonome, en présence du bénévole ou à distance. Le mot de passe provisoire a une durée de validité limitée et doit être changé à la première connexion. Les mesures techniques de sécurité restent à définir dans ADR-005.
 
 ### Specs liées
 
@@ -671,7 +689,7 @@ Dans l'attente de cette confirmation, le principe du mot de passe provisoire ave
 
 ## SPEC-AUTH-05 — Gestion des comptes et des départs
 
-**Version :** 2.2
+**Version :** 2.3
 
 **Exigences couvertes :**
 - REQ-009
@@ -679,7 +697,7 @@ Dans l'attente de cette confirmation, le principe du mot de passe provisoire ave
 - REQ-014
 
 **Règles métier :** R-01, R-02, R-08, R-09, R-10, R-11, R-12, R-14
-**Sources :** CR-01/Q13, CR-01/Q14, CR-02/Q25, CR-02/Q26, CR-02/Q27, CR-02/Q28, CR-02/Q30, CR-02/Q31, CR-02/Q33, CR-02/Q54, CR-02/Q55
+**Sources :** CR-01/Q13, CR-01/Q14, CR-02/Q25, CR-02/Q26, CR-02/Q27, CR-02/Q28, CR-02/Q30, CR-02/Q31, CR-02/Q33, CR-02/Q54, CR-02/Q55, CR-03/Q64, CR-03/Q66
 
 ### Contexte
 
@@ -825,9 +843,41 @@ Ce contrôle s'applique aux créations de comptes et aux changements de rôle.
 **Source :** déduit — CR-01/Q14, CR-02/Q25.
 **Justification :** préserver la règle métier indépendamment de l'ordre ou de la concurrence des opérations.
 
+#### SC-10 — Réactivation explicite d'un compte désactivé
+
+**Given** un administrateur actif consulte un compte désactivé
+dont le titulaire revient dans l'association
+**When** il confirme explicitement sa réactivation
+**Then** le compte existant est réutilisé avec le même
+identifiant utilisateur
+**And** son adresse e-mail n'est pas dupliquée
+**And** son état devient actif
+**And** son rôle devient CONTRIBUTOR, quel que soit
+son ancien rôle
+**And** un nouveau mot de passe provisoire est généré
+**And** les anciens accès et sessions sont invalidés
+**And** un changement obligatoire du mot de passe est exigé
+**And** les anciennes assignations ne sont pas automatiquement
+restaurées
+**And** les traces historiques restent conservées
+**And** un événement de réactivation est enregistré.
+
+La réactivation ne constitue ni une promotion administrative
+ni une nouvelle création de compte.
+
+Un compte déjà actif ne peut pas être réactivé une seconde fois.
+
+Un contributeur ne peut pas réactiver un compte.
+
+**Source :** CR-03/Q64, CR-03/Q66.
+
+**Règle de contrôle d'accès :** la réactivation restaure l'accès au compte, mais pas les droits d'accès aux ressources attribuées lors d'une ancienne période d'activité. Les actions terminées qui lui étaient assignées avant son départ ne redeviennent pas accessibles au contributeur réactivé ; les administrateurs conservent l'historique complet, sans modification de l'attribution des travaux précédents. Les éventuelles actions actives encore assignées au compte désactivé doivent être identifiées et traitées avant sa réactivation, afin qu'aucune tâche ne reste silencieusement inaccessible. Le mécanisme distinguant l'assignation historique du droit courant de consultation sera défini lors de la conception du modèle de données.
+
+**Décision déduite :** CR-03/Q64.
+
 ### Cas limites
 
-- **Promotion d'un compte désactivé :** refusée provisoirement ; le traitement de la réactivation relève d'une décision distincte.
+- **Promotion d'un compte désactivé :** refusée ; la réactivation (SC-10) attribue toujours le rôle contributeur, et une nouvelle attribution de droits administratifs relève d'une décision distincte.
 - **Changement vers le rôle déjà détenu :** aucun changement métier n'est effectué et aucun événement de changement de rôle n'est généré.
 - **Désactivation d'un compte déjà désactivé :** aucun nouvel événement de désactivation effective n'est généré.
 - **Administrateur rétrogradé en contributeur :** il perd ses accès globaux, mais peut conserver les accès correspondant à ses actions assignées.
@@ -840,28 +890,15 @@ Ce contrôle s'applique aux créations de comptes et aux changements de rôle.
 
 Les restrictions provisoires relatives à l'auto-rétrogradation et à l'auto-désactivation constituent des décisions de précaution déduites de CR-02/Q26 et CR-02/Q50. Elles ne constituent pas une interdiction métier définitive validée par le client.
 
-### Questions ouvertes
+### Questions arbitrées
 
-- **QO-AUTH-05-01 — Retour d'un ancien bénévole.** Lorsqu'un bénévole précédemment parti revient dans l'association et doit de nouveau utiliser SecuTrack, comment son accès doit-il être rétabli ?
-
-  Les entretiens précisent la désactivation lors du départ, mais pas les modalités de retour.
-
-  **Contrainte existante :** l'adresse e-mail est unique, y compris pour les comptes désactivés.
-
-  La création d'un nouveau compte avec la même adresse e-mail est donc impossible sans modifier cette règle.
-
-  La réactivation du compte existant constitue une solution compatible avec le modèle actuel et permet de préserver la continuité de son identité historique.
-
-  Cette solution reste à confirmer avec M. Payet lors du CR-03.
-
-Dans l'attente de cette décision, aucune fonctionnalité ordinaire de réactivation n'est spécifiée.
+- **QO-AUTH-05-01 — Fermée (CR-03/Q64, CR-03/Q66).** Le retour d'un bénévole se traite par la réactivation explicite de son compte existant par un administrateur (SC-10), avec le rôle contributeur, un nouveau mot de passe provisoire et sans restauration automatique des anciennes assignations. La réactivation n'est jamais automatique.
 
 ### Ce que la spec ne couvre pas
 
 - Les modalités techniques de réassignation des actions.
 - La consultation détaillée des événements de compte.
 - La suppression définitive des données à l'expiration des durées de conservation.
-- La réactivation des comptes, en attente de clarification.
 - Les conditions définitives d'auto-rétrogradation et d'auto-désactivation.
 - La gestion du dernier administrateur actif et les modalités exceptionnelles de reprise de la main, qui seront traitées dans une décision d'architecture à l'étape 5.
 
@@ -877,7 +914,7 @@ Dans l'attente de cette décision, aucune fonctionnalité ordinaire de réactiva
 
 ## SPEC-AUTH-06 — Historique des événements de compte
 
-**Version :** 2.2
+**Version :** 2.3
 
 **Exigences couvertes :**
 - REQ-009
@@ -885,7 +922,7 @@ Dans l'attente de cette décision, aucune fonctionnalité ordinaire de réactiva
 - REQ-014
 
 **Règles métier :** R-08, R-09, R-10, R-12
-**Sources :** CR-01/Q13, CR-02/Q18, CR-02/Q27, CR-02/Q28, CR-02/Q30, CR-02/Q31, CR-02/Q33
+**Sources :** CR-01/Q13, CR-02/Q18, CR-02/Q27, CR-02/Q28, CR-02/Q30, CR-02/Q31, CR-02/Q33, CR-03/Q57, CR-03/Q58, CR-03/Q64
 
 ### Contexte
 
@@ -899,7 +936,7 @@ Ils constituent donc un périmètre fonctionnel distinct du journal des actions 
 
 L'historique des événements de compte est accessible uniquement aux administrateurs.
 
-Conformément au cahier des charges, son emplacement provisoire est la fiche du compte utilisateur concerné. Cette présentation reste à confirmer dans QO-05 du cahier des charges.
+Il est consultable dans la fiche du compte utilisateur concerné dès la V1 (CR-03/Q57, CR-03/Q58).
 
 Aucun écran d'audit global séparé n'est imposé.
 
@@ -926,9 +963,10 @@ Chaque événement conserve au minimum :
 
 | Type d'événement | Données métier nécessaires |
 |---|---|
-| Création de compte | Rôle initial, état initial du compte. |
-| Changement de rôle | Ancien rôle, nouveau rôle. |
-| Désactivation de compte | Ancien état, nouvel état. |
+| Création de compte | Identifiant du compte, auteur, date, rôle initial, état initial. |
+| Changement de rôle | Ancien rôle, nouveau rôle, auteur et date. |
+| Désactivation de compte | Ancien état, nouvel état, auteur et date. |
+| Réactivation de compte | Ancien état, nouvel état, ancien rôle, nouveau rôle, auteur et date. |
 
 Les événements de compte ne contiennent aucun mot de passe, résultat de hachage ou secret d'authentification.
 
@@ -981,7 +1019,7 @@ Le modèle actuel du journal des actions ne permet pas directement de représent
 **And** les événements sont affichés dans l'ordre chronologique
 **And** les événements d'autres comptes ne sont pas mélangés à cet historique.
 
-La présentation dans la fiche de compte constitue la solution provisoire retenue dans le cahier des charges, sous réserve de QO-05.
+La présentation dans la fiche de compte a été confirmée par le client (CR-03/Q58).
 
 **Source :** CR-02/Q18, CR-02/Q28.
 **Décision déduite :** présenter les événements dans le contexte du compte concerné, sans imposer un écran d'audit global.
@@ -1034,6 +1072,24 @@ Les éventuelles traces techniques ou traces de tentatives non abouties sont dis
 **Source :** déduit — CR-02/Q27, CR-02/Q28, CR-02/Q31.
 **Justification de conception :** appliquer aux événements de compte le principe d'immuabilité fonctionnelle retenu pour les événements d'action.
 
+#### SC-09 — Traçabilité d'une réactivation
+
+**Given** un administrateur réactive effectivement
+un compte désactivé
+**When** un administrateur consulte la fiche de ce compte
+**Then** la réactivation apparaît dans son historique
+**And** l'événement indique son auteur et sa date
+**And** les états et rôles avant et après l'opération
+sont identifiables
+**And** les événements précédents restent inchangés
+**And** aucun mot de passe, résultat de hachage ou secret
+de session n'apparaît dans l'événement.
+
+Une réactivation refusée ou non aboutie ne génère pas
+d'événement de réactivation réussie.
+
+**Source :** CR-03/Q57, CR-03/Q58, CR-03/Q64.
+
 ### Cas limites
 
 - **Compte nouvellement créé :** son historique contient au minimum l'événement de création.
@@ -1056,11 +1112,9 @@ Les éventuelles traces techniques ou traces de tentatives non abouties sont dis
 
 Le choix de persistance et les garanties de cohérence des écritures seront étudiés lors de la révision d'ADR-003.
 
-### Questions ouvertes
+### Questions arbitrées
 
-L'emplacement de consultation de l'historique des comptes reste soumis à QO-05 du cahier des charges.
-
-Dans l'attente de sa confirmation, les événements sont présentés dans la fiche du compte utilisateur concerné.
+QO-05 du cahier des charges est fermée (CR-03/Q58) : les événements de compte sont présentés dans la fiche du compte utilisateur concerné, sans écran d'audit global.
 
 ### Specs liées
 
@@ -1073,12 +1127,13 @@ Dans l'attente de sa confirmation, les événements sont présentés dans la fic
 
 ## SPEC-AUTH-07 — Date de dernière connexion
 
-**Version :** 2.2
+**Version :** 2.3
+**Version cible :** ultérieure
 
 **Exigences couvertes :**
 - REQ-017
 
-**Sources :** CR-02/Q42
+**Sources :** CR-02/Q42, CR-03/Q57
 
 ### Contexte
 
@@ -1088,7 +1143,9 @@ La date de dernière connexion permet aux administrateurs de disposer d'un indic
 
 Cette donnée ne constitue pas un historique exhaustif des connexions ni un suivi détaillé de l'activité de l'utilisateur.
 
-L'exigence associée est de priorité Should (déduit) dans le cahier des charges. Cette priorité reste soumise à l'arbitrage prévu dans QO-04.
+Lors du CR-03, le client a autorisé le report de cette fonctionnalité sans échéance (CR-03/Q57) : sa version cible est ultérieure, son contenu fonctionnel est inchangé. Si la date de dernière connexion n'est pas collectée dès janvier, il faudra distinguer « information non collectée » de « utilisateur jamais connecté » lors de l'introduction de cette fonctionnalité.
+
+L'exigence associée est de priorité Should dans le cahier des charges, avec une version cible ultérieure ; QO-04 est fermée (CR-03/Q57).
 
 ### Définitions
 

@@ -2,7 +2,7 @@
 
 **Spec couverte :** SPEC-AUTH-06
 **Exigences :** REQ-009, REQ-013, REQ-014
-**Version :** 2.2
+**Version :** 2.3
 
 ## Conditions d'exécution
 
@@ -340,5 +340,25 @@ Les traitements réglementaires de purge ne sont pas concernés par ce test.
 - Les états métier restent inchangés.
 - Aucun événement de changement de rôle effectif n'est ajouté pour Marc.
 - Aucun événement de désactivation effective n'est ajouté pour Thomas.
+
+**Résultat obtenu :** à remplir à l'exécution.
+
+## TC-12 — Traçabilité d'une réactivation
+
+**Scénario source :** SC-09.
+
+**Préparation :** Paul possède un compte désactivé, anciennement ADMIN.
+
+**Étapes :**
+1. Julien réactive le compte de Paul.
+2. Julien consulte la fiche du compte de Paul.
+3. Simuler une réactivation refusée sur un compte déjà actif.
+
+**Résultat attendu :**
+- L'historique de Paul contient un événement de réactivation indiquant Julien comme auteur et sa date.
+- L'ancien état (désactivé), le nouvel état (actif), l'ancien rôle (ADMIN) et le nouveau rôle (CONTRIBUTOR) sont identifiables.
+- Les événements précédents restent inchangés.
+- Aucun mot de passe, résultat de hachage ou secret de session n'apparaît dans l'événement.
+- La réactivation refusée ne génère aucun événement de réactivation réussie.
 
 **Résultat obtenu :** à remplir à l'exécution.
