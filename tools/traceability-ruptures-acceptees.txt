@@ -1,0 +1,37 @@
+# Ruptures de traçabilité acceptées
+#
+# Lue par tools/traceability-ci.sh, qui compare cette liste aux ruptures
+# signalées par tools/traceability.sh. La liste doit décrire l'état exact :
+#   - une rupture absente de la liste fait échouer le contrôle ;
+#   - une rupture de la liste qui a disparu le fait échouer aussi,
+#     pour qu'on la retire et qu'elle ne puisse pas revenir sans être vue.
+#
+# Ajouter une ligne ici, c'est accepter une rupture de façon explicite
+# (par exemple une SPEC rédigée avant ses tests) ; la PR en garde la trace.
+# Une ligne par rupture, texte exact de traceability.sh sans « RUPTURE  ».
+
+SPEC-ACTION-01 n'a aucun test automatisé
+SPEC-ACTION-02 n'a aucun test automatisé
+SPEC-ACTION-03 n'a aucun test automatisé
+SPEC-ACTION-04 n'a aucun test automatisé
+SPEC-ACTION-05 n'a aucun test automatisé
+SPEC-ASSET-01 n'a aucun test automatisé
+SPEC-ASSET-02 n'a aucun test automatisé
+SPEC-AUTH-01 n'a aucun test automatisé
+SPEC-AUTH-02 n'a aucun test automatisé
+SPEC-AUTH-03 n'a aucun test automatisé
+SPEC-AUTH-04 n'a aucun test automatisé
+SPEC-AUTH-05 n'a aucun test automatisé
+SPEC-AUTH-06 n'a aucun test automatisé
+SPEC-AUTH-07 n'a aucun test automatisé
+SPEC-RISK-01 n'a aucun test automatisé
+SPEC-RISK-02 n'a aucun test automatisé
+SPEC-RISK-03 n'a aucun test automatisé
+SPEC-RISK-04 n'a aucun test automatisé
+SPEC-UI-01 n'a aucun test automatisé
+SPEC-UI-02 n'a aucun test automatisé
+REQ-016 n'est couverte par aucune spécification ni ADR accepté
+REQ-108 n'est couverte par aucune spécification ni ADR accepté
+REQ-109 n'est couverte par aucune spécification ni ADR accepté
+REQ-110 n'est couverte par aucune spécification ni ADR accepté
+REQ-111 n'est couverte par aucune spécification ni ADR accepté
