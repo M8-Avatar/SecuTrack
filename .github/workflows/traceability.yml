@@ -1,0 +1,26 @@
+name: Traçabilité
+
+on:
+  pull_request:
+    branches: ["main"]
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  traceability:
+    name: Contrôle de traçabilité
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+        with:
+          # Historique complet : traceability.sh compte les commits par SPEC.
+          fetch-depth: 0
+
+      - name: Comparer les ruptures à la liste acceptée
+        run: bash tools/traceability-ci.sh
