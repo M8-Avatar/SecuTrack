@@ -1,11 +1,9 @@
-# .github/workflows/semgrep.yml
-
-# This workflow uses actions that are not certified by GitHub.
-# They are provided by a third-party and are governed by
-# separate terms of service, privacy policy, and support
-# documentation.
+# Analyse statique de sécurité (SAST) avec Semgrep.
 #
-# Semgrep account: https://semgrep.dev
+# Semgrep tourne en ligne de commande dans son image officielle, sans compte
+# ni jeton : les résultats sont envoyés au format SARIF dans l'onglet
+# « Security and quality » > « Code scanning » du dépôt.
+# (L'ancienne action returntocorp/semgrep-action est obsolète.)
 
 name: Semgrep
 
@@ -16,6 +14,7 @@ on:
     branches: ["main"]
   schedule:
     - cron: "38 0 * * 6"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -23,7 +22,12 @@ permissions:
 jobs:
   semgrep:
     name: Scan
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    # Les PR de Dependabot n'ont pas le droit d'envoyer des résultats SARIF.
+    if: github.actor != 'dependabot[bot]'
+
+    container:
+      image: semgrep/semgrep
 
     permissions:
       contents: read
@@ -35,13 +39,11 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run Semgrep
-        uses: returntocorp/semgrep-action@fcd5ab7459e8d91cb1777481980d1b18b4fc6735
-        with:
-          publishToken: ${{ secrets.SEMGREP_APP_TOKEN }}
-          generateSarif: "1"
+        run: semgrep scan --config p/default --metrics=off --sarif --output semgrep.sarif
 
       - name: Upload SARIF results to GitHub
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
+        if: always()
         with:
           sarif_file: semgrep.sarif
-        if: always()
+          category: semgrep
