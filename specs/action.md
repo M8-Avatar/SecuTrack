@@ -972,6 +972,30 @@ le contenu destiné à l'impression.
 - Consultation détaillée du journal des opérations par
   les contributeurs dès la V1.
 
+### Questions ouvertes
+
+- **QO-ACTION-04-01 — Ouverte (CR-03/Q60).**
+
+  Comment les administrateurs doivent-ils prendre
+  connaissance des commentaires nécessitant leur
+  intervention, notamment lorsqu'une action a été
+  clôturée par erreur ?
+
+  Le commentaire reste consultable dans le détail
+  de l'action, mais aucun mécanisme de notification
+  administrative spécifique n'a été validé.
+
+  L'arbitrage est à mener avant la finalisation
+  du zoning du tableau de bord et du détail
+  administratif des actions.
+
+  Aucun e-mail automatique, aucune réouverture
+  automatique et aucun élargissement des droits
+  du contributeur ne sont introduits par cette
+  question.
+
+  Références : R-05, R-19, SC-06.
+
 
 ## SPEC-ACTION-05 — Bilan des actions terminées par période
 
