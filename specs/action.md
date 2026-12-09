@@ -2,13 +2,14 @@
 
 **Domaine :** Assignation, suivi des actions correctives et historique d'audit
 
-**Exigences couvertes :** REQ-004, REQ-005, REQ-006, REQ-007, REQ-011, REQ-015, REQ-018, REQ-021, REQ-022, REQ-102
+**Exigences couvertes :** REQ-004, REQ-005, REQ-006, REQ-007, REQ-011, REQ-015, REQ-018, REQ-021, REQ-022, REQ-102, REQ-023, REQ-024
 
 ## SPEC-ACTION-01 — Création, assignation et gestion des actions
 
-**Version :** 2.3
+**Version :** 2.4
 
 **Exigences couvertes :**
+- REQ-023
 - REQ-004
 - REQ-005
 - REQ-015
@@ -16,7 +17,7 @@
 
 **Règles métier :** R-03, R-05, R-14
 **Contraintes :** CT-02
-**Sources :** CR-01/Q05, CR-01/Q07, CR-01/Q12, CR-02/Q18, CR-02/Q20, CR-02/Q38, CR-02/Q39, CR-02/Q43, CR-02/Q44, CR-02/Q55, CR-03/Q60, CR-03/Q62, CR-03/Q65
+**Sources :** CR-01/Q05, CR-01/Q07, CR-01/Q12, CR-02/Q18, CR-02/Q20, CR-02/Q38, CR-02/Q39, CR-02/Q43, CR-02/Q44, CR-02/Q55, CR-03/Q60, CR-03/Q62, CR-03/Q65, CR-04/Q68, CR-04/Q75
 
 ### Contexte
 
@@ -150,6 +151,8 @@ Le mécanisme technique permettant de distinguer l'attribution historique du dro
 **And** il est visible dans le détail de la tâche selon les règles de visibilité de SPEC-ACTION-04
 **And** l'historique enregistre l'ajout du commentaire.
 
+Le contributeur actuellement autorisé peut, facultativement, solliciter le bureau lors de cet ajout selon SPEC-ACTION-04 SC-09 (REQ-023). Cela ne change ni les transitions de statut ni la visibilité partagée.
+
 **Source :** CR-02/Q44.
 
 #### SC-06 — Refus des opérations non autorisées du contributeur
@@ -265,14 +268,15 @@ La spécification n'impose pas de mécanisme de réassignation en masse. Les mod
 
 ## SPEC-ACTION-02 — Marquage et affichage des actions en retard
 
-**Version :** 2.3
+**Version :** 2.4
 **Exigences couvertes :**
+- REQ-023
 - REQ-007
 - REQ-011
 
-**Règles métier :** R-05, R-06, R-07
+**Règles métier :** R-05, R-06, R-07, R-21, R-25
 **Contraintes :** CT-06
-**Sources :** CR-01/Q07, CR-01/Q11, CR-02/Q17, CR-02/Q21, CR-02/Q22, CR-02/Q23, CR-02/Q24, CR-03/Q61
+**Sources :** CR-01/Q07, CR-01/Q11, CR-02/Q17, CR-02/Q21, CR-02/Q22, CR-02/Q23, CR-02/Q24, CR-03/Q61, CR-04/Q72, CR-04/Q75
 
 ### Contexte
 
@@ -341,6 +345,8 @@ J désigne la date du jour dans le fuseau horaire Indian/Reunion. Les sections s
 **Then** une section dédiée liste ces actions, avec pour chacune : le libellé de l'action, l'actif concerné, l'assigné (CR-02/Q19), la date d'échéance dépassée et le nombre de jours de retard (déduit)
 **And** un compteur indique le nombre total d'actions en retard (déduit)
 **And** chaque action est cliquable pour accéder à son détail (déduit)
+
+La section distincte des demandes d'intervention (SPEC-ACTION-04, REQ-023) précède les retards. L'ordre des sections d'échéances et les bornes J restent inchangés (R-21, CR-04/Q72).
 
 **Source :** CR-02/Q24, CR-02/Q19 (assigné), déduit (compteur, nombre de jours, lien cliquable)
 
@@ -479,6 +485,8 @@ pour les administrateurs.
 Le classement repose sur les mêmes bornes calendaires
 que celui du contributeur.
 
+La section distincte des demandes d'intervention (SPEC-ACTION-04, REQ-023) précède les retards. L'ordre des sections d'échéances et les bornes J restent inchangés (R-21, CR-04/Q72).
+
 **Source :** CR-03/Q61, CR-03/Q66.
 
 ### Cas limites
@@ -511,17 +519,19 @@ que celui du contributeur.
 
 ## SPEC-ACTION-03 — Historique in-situ des actions
 
-**Version :** 2.3
+**Version :** 2.4
 
 **Exigences couvertes :**
+- REQ-023
+- REQ-024
 - REQ-006
 - REQ-015
 - REQ-018
 - REQ-102
 
-**Règles métier :** R-03, R-05, R-12, R-14
+**Règles métier :** R-03, R-05, R-12, R-14, R-25
 **Contraintes :** CT-02
-**Sources :** CR-01/Q05, CR-01/Q07, CR-01/Q11, CR-02/Q18, CR-02/Q20, CR-02/Q22, CR-02/Q31, CR-02/Q33, CR-02/Q43, CR-02/Q44, CR-02/Q55, CR-02/Q56, CR-03/Q57, CR-03/Q62
+**Sources :** CR-01/Q05, CR-01/Q07, CR-01/Q11, CR-02/Q18, CR-02/Q20, CR-02/Q22, CR-02/Q31, CR-02/Q33, CR-02/Q43, CR-02/Q44, CR-02/Q55, CR-02/Q56, CR-03/Q57, CR-03/Q62, CR-04/Q69, CR-04/Q70, CR-04/Q74, CR-04/Q75
 
 ### Contexte
 
@@ -572,7 +582,8 @@ Les événements persistés contiennent au minimum l'identifiant de l'action, l'
 |---|---|
 | Création et assignation initiale | Assigné initial, échéance initiale, statut initial |
 | Changement de statut | Ancien statut, nouveau statut |
-| Ajout de commentaire | Identifiant du commentaire, visibilité (partagé ou réservé au bureau) |
+| Ajout de commentaire | Identifiant du commentaire, visibilité (partagé ou réservé au bureau), indication de sollicitation explicite lorsque pertinente |
+| Traitement effectif d’une demande | Identifiants des sollicitations traitées, auteur et date du traitement |
 | Modification d'échéance | Ancienne échéance, nouvelle échéance |
 | Réassignation | Ancien assigné, nouvel assigné |
 
@@ -587,6 +598,8 @@ Le passage en retard ne constitue pas un événement persisté.
 Les données nécessaires à la reconstitution historique sont conservées sous une forme structurée. Les libellés d'affichage ne constituent pas l'unique source permettant de reconstituer les changements.
 
 Le format physique des documents MongoDB sera précisé lors de la conception technique.
+
+Le traitement effectif est enregistré dès V1 (REQ-023), indépendamment des changements de statut. Aucun événement de réussite n'est créé pour une opération refusée, devenue obsolète ou sans effet. La restitution de l'identité et de la date des nouveaux événements de traitement dans le détail relève de REQ-024 (V1.1, avançable en V1) ; les événements administratifs déjà exigés en V1 restent affichés. Les métadonnées de traitement sont exclues de toute restitution contributeur et des impressions.
 
 ### Reconstitution historique des retards
 
@@ -622,6 +635,8 @@ La reconstitution utilise uniquement les informations correspondant à des opér
 **And** chaque événement persisté indique son auteur, l'opération réalisée et sa date
 **And** les événements calculés sont identifiés comme tels.
 
+Les événements de traitement sont collectés dès V1 ; l'affichage de leurs auteur et date relève de REQ-024. Les autres événements restent visibles conformément aux exigences existantes.
+
 **Source :** CR-01/Q11, CR-02/Q18.
 
 #### SC-02 — Contenu de l'historique
@@ -635,6 +650,8 @@ La reconstitution utilise uniquement les informations correspondant à des opér
 **And** les événements sont affichés dans l'ordre chronologique.
 
 En cas d'horodatages identiques, l'ordre de restitution doit rester déterministe et cohérent avec l'ordre des opérations métier. Le mécanisme sera défini lors de la conception technique.
+
+Les événements de traitement sont collectés dès V1 ; l'affichage de leurs auteur et date relève de REQ-024. Les autres événements restent visibles conformément aux exigences existantes.
 
 **Source :** CR-01/Q11, CR-02/Q44, CR-02/Q55.
 **Décision déduite :** conserver les valeurs avant et après modification afin de garantir la compréhension et la reconstitution de l'historique.
@@ -655,6 +672,8 @@ Ce scénario concerne la fonctionnalité ultérieure de consultation du journal 
 **And** il ne peut pas consulter l'historique des autres actions.
 
 Seuls les événements autorisés concernant une action actuellement accessible sont retournés.
+
+Les événements et métadonnées administratives de traitement des demandes sont exclus de la restitution au contributeur (REQ-102, R-25).
 
 **Source :** CR-02/Q43, CR-02/Q56, CR-03/Q57, CR-03/Q62, R-03.
 
@@ -797,12 +816,12 @@ L'immuabilité fonctionnelle du journal ne signifie pas une conservation illimit
 
 ## SPEC-ACTION-04 — Commentaires de suivi et confidentialité
 
-**Version :** 2.3
-**Version cible :** V1
-**Exigences couvertes :** REQ-021
-**Règles métier :** R-03, R-20
-**Contraintes :** CT-02, CT-07
-**Sources :** CR-02/Q44, CR-03/Q60, CR-03/Q62, CR-03/Q65, CR-03/Q66
+**Version :** 2.4
+**Version cible :** V1 (REQ-021, REQ-023) ; V1.1 (REQ-024, avançable en V1)
+**Exigences couvertes :** REQ-021, REQ-023, REQ-024
+**Règles métier :** R-03, R-20, R-05, R-25
+**Contraintes :** CT-02, CT-07, CT-06
+**Sources :** CR-02/Q44, CR-03/Q60, CR-03/Q62, CR-03/Q65, CR-03/Q66, CR-04/Q67, CR-04/Q68, CR-04/Q69, CR-04/Q70, CR-04/Q71, CR-04/Q72, CR-04/Q73, CR-04/Q74, CR-04/Q75
 
 ### Contexte
 
@@ -841,6 +860,20 @@ d'authentification ni de descriptions détaillées des risques.
 Cette dernière règle constitue une mesure organisationnelle ;
 la visibilité choisie ne garantit pas une détection automatique
 de toutes les informations sensibles saisies en texte libre.
+
+### Demandes d'intervention du bureau
+
+Une **sollicitation** est un commentaire partagé dont l'auteur, contributeur actuellement autorisé, demande explicitement l'intervention du bureau au moment de sa création. Une **demande en attente** regroupe les sollicitations non traitées d'une même tâche. Le **traitement** est une opération administrative explicite qui termine l'attente de l'ensemble des sollicitations concernées. Il n'est ni une lecture, ni une transition du statut de la tâche.
+
+La case « J'ai besoin du bureau » est décochée par défaut, indépendante de la visibilité des commentaires. Le contributeur ne dispose pas de commande « Réservé au bureau ». La case ne crée aucune catégorie de motif et ne déclenche aucun e-mail. Un commentaire ordinaire n'ouvre pas de demande. Un commentaire vide reste refusé, même si la case est cochée.
+
+Tous les administrateurs actifs voient les mêmes demandes en attente. L'ordre des commentaires dans le détail est chronologique croissant ; les auteurs, dates et visibilités sont conservés. Une demande subsiste tant qu'elle n'a pas fait l'objet d'un traitement explicite. L'ouverture de la tâche, la modification de son statut ou la réassignation ne la traitent pas (décision déduite de Q69 et Q75).
+
+Le statut courant DONE donne la priorité de présentation, sans analyse du contenu du commentaire ni modification du score du risque. Les restrictions de R-03, R-19, R-20 et R-22 restent applicables.
+
+
+
+Correspondance : SC-01 à SC-08 couvrent REQ-021 ; SC-09 à SC-13 et SC-15 à SC-17 couvrent REQ-023 ; SC-14 couvre REQ-024. SC-06 et SC-08 comportent également des renvois à REQ-023.
 
 ### Scénarios
 
@@ -922,6 +955,8 @@ pas rendu accessible par cette fonctionnalité.
 **And** l'action reste au statut DONE
 **And** aucune réouverture automatique n'est effectuée.
 
+Une sollicitation explicite peut accompagner le commentaire (SC-09). Un commentaire ordinaire n'ouvre pas de demande ; dans les deux cas, le statut reste DONE.
+
 **Source :** CR-03/Q60.
 **Décision déduite :** permettre le signalement sans modifier
 le statut validé de l'action.
@@ -948,7 +983,119 @@ prévue par SecuTrack
 **Then** aucun de ces commentaires n'est présent dans
 le contenu destiné à l'impression.
 
+Les demandes et leurs métadonnées sont également exclues conformément à SC-17 et SPEC-UI-02.
+
 **Source :** CR-03/Q65, CR-03/Q66.
+
+#### SC-09 — Demande volontaire lors d'un commentaire
+
+**Given** Thomas est un contributeur actif autorisé à consulter une action, y compris une action DONE
+**When** il ouvre le formulaire de commentaire
+**Then** la case « J'ai besoin du bureau » est décochée par défaut
+**And** aucun motif n'est demandé
+**When** il ajoute un commentaire non vide en cochant la case
+**Then** le commentaire partagé et la sollicitation associée sont enregistrés ensemble
+**And** l'action devient ou reste visible dans les demandes en attente de tous les administrateurs actifs
+**And** le statut de l'action reste inchangé
+**And** aucun e-mail n'est envoyé.
+
+Un commentaire enregistré sans cocher la case n'ouvre ni ne relance une demande. La case revient décochée après un ajout réussi (décision ergonomique déduite). En cas d'échec, aucun succès ni demande fictive n'est affiché.
+
+**Source :** CR-04/Q67, CR-04/Q68, CR-04/Q74, CR-04/Q75.
+
+#### SC-10 — Regroupement et présentation des demandes
+
+**Given** plusieurs sollicitations non traitées concernent une même action et d'autres actions peuvent aussi être concernées
+**When** un administrateur actif consulte son tableau de bord
+**Then** une seule ligne par action concernée est affichée dans une section distincte placée avant les retards
+**And** les actions actuellement DONE sont présentées avant les autres demandes
+**And** chaque ligne permet d'ouvrir le détail de la tâche
+**And** tous les commentaires autorisés sont consultables dans l'ordre chronologique dans ce détail.
+
+En l'absence de demande, afficher la mention compacte « Aucune demande en attente ». Une indisponibilité des données ne doit pas être présentée comme une absence de demande (décision déduite).
+
+**Source :** CR-04/Q67, CR-04/Q70, CR-04/Q71, CR-04/Q72, CR-04/Q75.
+
+#### SC-11 — Lecture sans traitement
+
+**Given** une tâche possède une demande en attente
+**When** un administrateur ouvre son détail ou lit ses commentaires
+**Then** la demande reste en attente pour tous les administrateurs.
+
+**Source :** CR-04/Q69, CR-04/Q75.
+
+#### SC-12 — Traitement administratif explicite
+
+**Given** une tâche possède une ou plusieurs sollicitations en attente
+**When** un administrateur actif choisit « Marquer comme traitée » et que l'opération aboutit
+**Then** l'ensemble des sollicitations en attente concernées par le traitement est marqué comme traité
+**And** la tâche disparaît de la section des demandes pour tous les administrateurs lors de l'actualisation de leur vue
+**And** l'identité de l'auteur du traitement, sa date et les sollicitations concernées sont conservées dès V1
+**And** les commentaires restent consultables selon les droits existants
+**And** le statut de l'action et son historique antérieur restent inchangés
+**And** aucune notification particulière n'est envoyée au contributeur.
+
+Le traitement ne vaut pas réouverture d'une action terminée. Une éventuelle réouverture administrative relève de SPEC-ACTION-01. Aucun mécanisme de temps réel n'est exigé par la disparition commune de la demande.
+
+**Source :** CR-04/Q69, CR-04/Q70, CR-04/Q74, CR-04/Q75.
+
+#### SC-13 — Nouvelle sollicitation après traitement
+
+**Given** une demande a été traitée
+**When** un contributeur actuellement autorisé ajoute une nouvelle sollicitation sur la tâche
+**Then** une nouvelle attente apparaît pour tous les administrateurs
+**And** les sollicitations et traitements antérieurs restent conservés
+**And** les sollicitations déjà traitées ne redeviennent pas en attente.
+
+**Source :** CR-04/Q70, CR-04/Q74, CR-04/Q75.
+
+#### SC-14 — Affichages complémentaires
+
+**Exigence couverte :** REQ-024 (Should).
+
+**Version cible :** V1.1, avançable en V1.
+
+**Given** une tâche possède plusieurs sollicitations en attente et/ou des traitements antérieurs
+**When** un administrateur consulte le tableau de bord puis le détail de la tâche
+**Then** le nombre de sollicitations actuellement en attente est affiché sur la ligne de la tâche
+**And** l'identité de l'administrateur ayant traité chaque demande et la date de ce traitement sont consultables dans le détail
+**And** les données collectées dès la V1 sont exploitables, sous réserve des règles de conservation applicables.
+
+Les sollicitations traitées et les commentaires ordinaires ne contribuent pas au nombre en attente. Le report de cet affichage ne supprime ni la collecte dès V1 ni l'affichage des événements historiques déjà exigés par SPEC-ACTION-03. Les nouveaux événements de traitement sont restitués selon REQ-024.
+
+**Source :** CR-04/Q69, CR-04/Q70, CR-04/Q74, CR-04/Q75.
+
+#### SC-15 — Refus des opérations non autorisées
+
+**Given** un contributeur, un compte désactivé, un compte dont le changement obligatoire du mot de passe n'est pas terminé ou un utilisateur sans session valide
+**When** il tente d'accéder au tableau des demandes, à leurs métadonnées administratives ou de les marquer comme traitées
+**Then** l'opération est refusée côté serveur
+**And** aucune donnée administrative non autorisée ni aucun traitement réussi ne sont produits.
+
+Un contributeur ne peut solliciter le bureau que via un commentaire sur une tâche actuellement autorisée. Une réassignation ou une réactivation ne restaure aucun droit ancien. Les commentaires partagés existants restent visibles au nouvel assigné selon SC-04 ; les données administratives de traitement ne lui sont pas exposées. Par décision déduite, la création d'une sollicitation est réservée au contributeur ; les administrateurs continuent de pouvoir commenter et traiter. Aucun droit de traitement n'est attaché à l'identité du président ou du trésorier.
+
+**Source :** CR-04/Q68, CR-04/Q69, CR-04/Q75, REQ-102, déduit.
+
+#### SC-16 — Traitements concurrents et nouvelles sollicitations
+
+**Given** deux administrateurs consultent la même demande en attente, ou une nouvelle sollicitation intervient pendant le traitement
+**When** des opérations concurrentes sont reçues
+**Then** aucune sollicitation n'est perdue ni attribuée à deux traitements effectifs
+**And** un second traitement d'un ensemble déjà traité ne crée pas de nouvel événement de réussite
+**And** si l'ensemble des sollicitations en attente a changé depuis sa consultation, le traitement est refusé sans effet ; une actualisation est exigée ; si des sollicitations restent en attente, une nouvelle commande explicite est nécessaire pour traiter l'ensemble actualisé (décision de conception déduite).
+
+L'ensemble des sollicitations consultées est contrôlé au moment du traitement, dans une opération atomique. Si une nouvelle sollicitation est enregistrée après le traitement effectif, SC-13 s'applique.
+
+**Source :** déduit — CR-04/Q69, CR-04/Q70, CR-04/Q75.
+
+#### SC-17 — Confidentialité des demandes dans les impressions
+
+**Given** une action possède une demande en attente ou un traitement antérieur
+**When** un écran administratif est présenté dans sa version imprimable
+**Then** aucun commentaire, état de demande, compteur, auteur ou date de traitement de demande n'est présent dans les données destinées à l'impression ni dans le rendu
+**And** les autres données métier autorisées, dont le statut de l'action, restent imprimables conformément à SPEC-UI-02.
+
+**Source :** CR-04/Q73, CR-04/Q75.
 
 ### Cas limites
 
@@ -961,6 +1108,11 @@ le contenu destiné à l'impression.
   aux anciennes tâches.
 - Commentaire ajouté après clôture : le statut reste inchangé.
 
+- Échec ou vue obsolète : aucun traitement effectif ni événement de réussite ; actualiser avant une nouvelle commande.
+- Nouvelle sollicitation après traitement : nouvelle attente, sans réactiver les sollicitations traitées.
+- Résultat réseau incertain : vérifier l'état réel avant répétition.
+- Le compteur (REQ-024) ne compte que les sollicitations en attente.
+
 ### Hors périmètre
 
 - Modification ou suppression individuelle des commentaires
@@ -972,29 +1124,11 @@ le contenu destiné à l'impression.
 - Consultation détaillée du journal des opérations par
   les contributeurs dès la V1.
 
-### Questions ouvertes
+- Motifs imposés, remontée automatique des commentaires ordinaires, notifications particulières après traitement et mécanismes de temps réel non demandés.
 
-- **QO-ACTION-04-01 — Ouverte (CR-03/Q60).**
+### Questions arbitrées
 
-  Comment les administrateurs doivent-ils prendre
-  connaissance des commentaires nécessitant leur
-  intervention, notamment lorsqu'une action a été
-  clôturée par erreur ?
-
-  Le commentaire reste consultable dans le détail
-  de l'action, mais aucun mécanisme de notification
-  administrative spécifique n'a été validé.
-
-  L'arbitrage est à mener avant la finalisation
-  du zoning du tableau de bord et du détail
-  administratif des actions.
-
-  Aucun e-mail automatique, aucune réouverture
-  automatique et aucun élargissement des droits
-  du contributeur ne sont introduits par cette
-  question.
-
-  Références : R-05, R-19, SC-06.
+- **QO-ACTION-04-01 — Tranchée (CR-04/Q67-Q75).** Les contributeurs signalent volontairement leur besoin d'intervention lors de l'ajout d'un commentaire. Les sollicitations sont regroupées par tâche dans une section prioritaire du tableau de bord, commune à tous les administrateurs actifs, et sont traitées uniquement par une commande administrative explicite. Le socle et les données de suivi sont exigés en V1 ; les deux affichages complémentaires sont reportables à V1.1. Aucun e-mail, aucune réouverture automatique et aucune information de demande dans les impressions. Voir REQ-023, REQ-024, R-25, SC-09 à SC-17.
 
 
 ## SPEC-ACTION-05 — Bilan des actions terminées par période

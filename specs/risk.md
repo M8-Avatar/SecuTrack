@@ -20,7 +20,9 @@
 
 ## SPEC-RISK-02 : Tableau de bord « Feu Tricolore »
 
-**Traçabilité :** REQ-002
+**Traçabilité :** REQ-002, REQ-023
+**Version :** 2.4
+**Sources :** CR-04/Q72 (ordre des sections)
 **Description :** L'écran d'accueil présente la criticité globale pour alerter l'administrateur sur les urgences.
 
 **Critères d'acceptation**
@@ -29,7 +31,7 @@
   - Étant donné l'administrateur accédant au tableau de bord
   - Quand la page se charge
   - Alors une section visuelle « Feu tricolore » s'affiche (Rouge : Critique, Orange : Majeur, Vert : Acceptable).
-  - Et la liste des scénarios de risques classés « Critique » est remontée en priorité absolue sous cet indicateur.
+  - Et la liste des scénarios de risques classés « Critique » est remontée en priorité sous cet indicateur, au sein de la section des risques. La section des demandes d'intervention du bureau (SPEC-ACTION-04, REQ-023, CR-04/Q72) apparaît en premier sur le tableau de bord, sans modifier le calcul ni la hiérarchie des criticités. Les retards et échéances restent distincts.
 
 ## SPEC-RISK-03 : Pondération de la criticité (Impact RGPD)
 

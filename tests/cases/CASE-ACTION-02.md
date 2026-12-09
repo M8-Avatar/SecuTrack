@@ -1,8 +1,8 @@
 # CASE-ACTION-02 — Marquage et affichage des actions en retard
 
 **Spec couverte :** SPEC-ACTION-02
-**Exigences :** REQ-007, REQ-011
-**Version :** 2.3
+**Exigences :** REQ-007, REQ-011, REQ-023
+**Version :** 2.4
 
 ## Conditions d'exécution
 
@@ -117,6 +117,8 @@ Sauf indication contraire, aucune modification d'échéance, réassignation ou r
 - F présente un retard de cinq jours.
 - Le compteur indique deux actions en retard.
 - Chaque action permet d'accéder à son détail.
+
+**Sous-cas complémentaire CR-04/Q72 (V1) :** créer une demande en attente sur une action autorisée d'un contributeur, par exemple A. Ouvrir le tableau de bord. La section des demandes précède les retards, qui précèdent les échéances J à J+7. Les mêmes actions et les mêmes compteurs figurent dans les sections d'échéances qu'en l'absence de demande. Traiter la demande puis actualiser : l'état vide compact ne modifie pas ces résultats.
 
 **Résultat obtenu :** à remplir à l'exécution.
 
@@ -516,12 +518,14 @@ Chaque sous-cas est exécuté indépendamment, après réinitialisation des donn
 4. Consulter la liste des actions.
 
 **Résultat attendu :**
-- Les actions en retard B et F sont présentées en premier.
+- Dans les sections de suivi des échéances, les actions en retard B et F sont présentées avant les échéances proches.
 - La section « Aujourd'hui et 7 jours suivants » contient A (J), C, E et G (J+7).
 - Il n'existe pas de section « Aujourd'hui » séparée pour l'administrateur.
 - Chaque action indique son libellé, son actif, son responsable, son statut et son échéance.
 - D, terminée, n'apparaît dans aucune section d'échéances.
 - H (J+8) n'apparaît pas dans la section des échéances à venir, mais reste accessible dans la liste des actions.
 - Le classement de A, C, E et G est cohérent avec celui de la première page des contributeurs concernés.
+
+**Sous-cas complémentaire CR-04/Q72 (V1) :** créer une demande en attente sur une action autorisée d'un contributeur, par exemple A. Ouvrir le tableau de bord. La section des demandes précède les retards, qui précèdent les échéances J à J+7. Les mêmes actions et les mêmes compteurs figurent dans les sections d'échéances qu'en l'absence de demande. Traiter la demande puis actualiser : l'état vide compact ne modifie pas ces résultats.
 
 **Résultat obtenu :** à remplir à l'exécution.

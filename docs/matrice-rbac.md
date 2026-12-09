@@ -1,10 +1,10 @@
 # Matrice de contrôle d'accès (RBAC) — SecuTrack
 
-**Version :** 2.3
+**Version :** 2.4
 
-**Sources :** CR-01/Q05, CR-01/Q13, CR-01/Q14, CR-01/Q16, CR-02/Q25, CR-02/Q26, CR-02/Q27, CR-02/Q28, CR-02/Q30, CR-02/Q31, CR-02/Q33, CR-02/Q38, CR-02/Q42, CR-02/Q43, CR-02/Q44, CR-02/Q54, CR-02/Q55, CR-02/Q56, CR-03/Q57, CR-03/Q60, CR-03/Q61, CR-03/Q62, CR-03/Q63, CR-03/Q64, CR-03/Q65
+**Sources :** CR-01/Q05, CR-01/Q13, CR-01/Q14, CR-01/Q16, CR-02/Q25, CR-02/Q26, CR-02/Q27, CR-02/Q28, CR-02/Q30, CR-02/Q31, CR-02/Q33, CR-02/Q38, CR-02/Q42, CR-02/Q43, CR-02/Q44, CR-02/Q54, CR-02/Q55, CR-02/Q56, CR-03/Q57, CR-03/Q60, CR-03/Q61, CR-03/Q62, CR-03/Q63, CR-03/Q64, CR-03/Q65, CR-04/Q68, CR-04/Q69, CR-04/Q70, CR-04/Q73, CR-04/Q75
 
-**Règles métier :** R-01, R-02, R-03, R-08, R-09, R-10, R-11, R-12, R-14, R-17, R-19, R-20, R-22, R-23, R-24
+**Règles métier :** R-01, R-02, R-03, R-08, R-09, R-10, R-11, R-12, R-14, R-17, R-19, R-20, R-22, R-23, R-24, R-25
 
 **Rôles V1 :** Administrateur, Contributeur.
 
@@ -90,6 +90,12 @@ La désactivation d'un compte entraîne la perte de tous ses droits d'accès, in
 | Ajouter un commentaire réservé au bureau | ✓ | ✗ | Case « Réservé au bureau » décochée par défaut | R-20, SPEC-ACTION-04 | V1 |
 | Consulter les commentaires partagés | ✓ | △ | Assignation actuelle, y compris les commentaires des précédents assignés | R-20, SPEC-ACTION-04 | V1 |
 | Consulter les commentaires réservés au bureau | ✓ | ✗ | Ni contenu, ni identifiant, ni métadonnée transmis au contributeur | R-20, SPEC-ACTION-04 | V1 |
+| Demander l'intervention du bureau lors d'un commentaire partagé | ✗ | △ | Action actuellement autorisée ; case explicite ; commentaire non vide ; restriction admin déduite du parcours | R-25, SPEC-ACTION-04 | V1 |
+| Consulter les demandes en attente | ✓ | ✗ | Vue administrative commune, non individuelle | R-25, SPEC-ACTION-04 | V1 |
+| Marquer une demande comme traitée | ✓ | ✗ | Compte actif, authentification complète, traitement explicite et ensemble de sollicitations valide | R-25, SPEC-ACTION-04 | V1 |
+| Consulter le compteur de sollicitations en attente par tâche | ✓ | ✗ | Nombre de sollicitations non traitées uniquement | R-25, REQ-024, SPEC-ACTION-04 | V1.1 (avançable en V1) |
+| Consulter les métadonnées de traitement dans le détail administratif (affichage dédié) | ✓ | ✗ | Historique de traitement ; collecte dès V1 | R-25, REQ-024, SPEC-ACTION-04 | V1.1 (avançable en V1) |
+| Inclure des données de demande dans une présentation imprimable | ✗ | ✗ | Exclusion du modèle de données imprimable et du rendu | R-24, SPEC-UI-02 | V1 |
 | Consulter l'historique administratif d'une action | ✓ | ✗ | Vue administrative | REQ-006, SPEC-ACTION-03 | V1 |
 | Consulter l'historique autorisé de ses opérations | ✓ | △ | Assignation actuelle et données autorisées | REQ-018, SPEC-ACTION-03 | Ultérieure pour le contributeur |
 | Consulter le bilan des actions terminées par période | ✓ | ✗ | Vue administrative | REQ-022, SPEC-ACTION-05 | V1.1 |
@@ -246,6 +252,12 @@ Les droits sont évalués côté serveur, après chaque réassignation, désacti
 
 **Références :** R-20, REQ-021, REQ-102, CR-03/Q62, CR-03/Q66, SPEC-ACTION-04.
 
+### Demandes d'intervention du bureau
+
+Tout administrateur actif ayant terminé l'authentification peut consulter et traiter les demandes ; aucune permission n'est liée à la fonction de président ou trésorier. La limite de deux administrateurs actifs est inchangée. Le contributeur ne peut solliciter que sur une tâche actuellement autorisée, lors d'un commentaire partagé ; il n'accède pas aux métadonnées administratives de traitement. Aucune demande ne disparaît à la lecture. Les opérations sont autorisées côté serveur, la réassignation et la réactivation ne rétablissent aucun droit ancien. Les données de demande sont exclues du modèle de données imprimable et du rendu.
+
+**Références :** R-25, REQ-023, REQ-024, CR-04/Q68, CR-04/Q69, CR-04/Q73, CR-04/Q75, SPEC-ACTION-04.
+
 ### Consultation des historiques administratifs de compte
 
 Les administrateurs peuvent consulter les événements administratifs des comptes utilisateurs, y compris ceux des comptes désactivés.
@@ -325,6 +337,8 @@ Les utilisateurs ne peuvent pas modifier ou supprimer individuellement les évé
 La purge réglementaire du journal relève d'un traitement distinct des opérations métier ordinaires.
 
 **Référence :** SPEC-ACTION-03.
+
+Les traitements de demande effectifs sont enregistrés dès V1 avec leur auteur, date et sollicitations ; leur restitution nominative dans le détail relève de REQ-024. Les opérations obsolètes, refusées ou sans effet ne produisent aucun événement de réussite.
 
 ### Traçabilité des opérations de compte
 

@@ -1,8 +1,8 @@
 # CASE-UI-01 — Parcours mobile simplifié du contributeur
 
 **Spec couverte :** SPEC-UI-01
-**Exigences :** REQ-012
-**Version :** 2.3
+**Exigences :** REQ-012, REQ-023
+**Version :** 2.4
 
 ## Conditions d'exécution
 
@@ -339,5 +339,25 @@ Les informations relatives aux risques ne doivent pas être retournées aux cont
 - Le commentaire de Thomas est enregistré comme commentaire partagé.
 - Le signalement sur E est enregistré sans modifier son statut.
 - La réouverture de E est refusée ; E reste DONE.
+
+**Résultat obtenu :** à remplir à l'exécution.
+
+## TC-14 — Sollicitation du bureau sur smartphone
+
+**Scénario source :** SC-09.
+
+**Exigence :** REQ-023.
+
+**Étapes :**
+1. Sur 320 et 390 px CSS en portrait, ouvrir une tâche active autorisée.
+2. Vérifier le libellé et la case décochée ; l'activer au toucher et au clavier ; ajouter un commentaire avec sollicitation.
+3. Ajouter un commentaire ordinaire ; recommencer sur une tâche DONE.
+4. Tenter un commentaire vide, puis simuler un échec d'ajout.
+
+**Résultat attendu :**
+- La case est identifiable, associée à son libellé, décochée par défaut et utilisable sans défilement horizontal.
+- La sollicitation reste facultative ; les commentaires partagés sont enregistrés avec ou sans demande, quel que soit le statut autorisé.
+- Aucun contrôle administratif n'apparaît ; le retour est proche du formulaire.
+- En cas d'échec, aucune réussite fictive ; le brouillon et le choix restent disponibles si l'autorisation est valide.
 
 **Résultat obtenu :** à remplir à l'exécution.

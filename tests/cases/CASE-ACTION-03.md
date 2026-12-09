@@ -1,8 +1,8 @@
 # CASE-ACTION-03 — Historique in-situ des actions
 
 **Spec couverte :** SPEC-ACTION-03
-**Exigences :** REQ-006, REQ-015, REQ-018, REQ-102
-**Version :** 2.3
+**Exigences :** REQ-006, REQ-015, REQ-018, REQ-102, REQ-023, REQ-024
+**Version :** 2.4
 
 ## Conditions d'exécution
 
@@ -82,6 +82,8 @@ Le jeu de données contient :
 - E3 est identifié comme un passage en retard calculé automatiquement.
 - E3 ne présente pas d'utilisateur comme auteur.
 
+**Sous-cas complémentaire (jeu réinitialisé) :** créer un commentaire sollicitant sur A avec son contributeur actuellement autorisé, puis traiter la demande comme Julien. Vérifier la persistance des événements effectifs et des références aux sollicitations dès V1. Rejouer le traitement déjà effectué ou une commande obsolète : aucun événement de réussite supplémentaire, ni modification de l'auteur/date du traitement. Les événements de référence et les règles de chronologie restent inchangés. Pour REQ-024 (V1.1, avançable en V1), contrôler la restitution de l'auteur et de la date du traitement dans le détail, à partir des données collectées en V1.
+
 **Résultat obtenu :** à remplir à l'exécution.
 
 ## TC-02 — Contenu et chronologie de l'historique
@@ -106,6 +108,8 @@ Le jeu de données contient :
 - Aucun événement de passage en retard n'est persisté.
 - Aucun événement de complétion supplémentaire ne duplique E7.
 - La création et l'assignation initiale ne sont pas représentées par deux événements distincts.
+
+**Sous-cas complémentaire (jeu réinitialisé) :** créer un commentaire sollicitant sur A avec son contributeur actuellement autorisé, puis traiter la demande comme Julien. Vérifier la persistance des événements effectifs et des références aux sollicitations dès V1. Rejouer le traitement déjà effectué ou une commande obsolète : aucun événement de réussite supplémentaire, ni modification de l'auteur/date du traitement. Les événements de référence et les règles de chronologie restent inchangés. Pour REQ-024 (V1.1, avançable en V1), contrôler la restitution de l'auteur et de la date du traitement dans le détail, à partir des données collectées en V1.
 
 **Résultat obtenu :** à remplir à l'exécution.
 
@@ -136,6 +140,8 @@ Le jeu de données contient :
 - Les données retournées par l'API ne contiennent ni identifiant, ni libellé, ni description, ni évaluation du risque traité.
 - Aucun document brut du journal n'est transmis à Marc.
 - Aucun historique de B n'est accessible.
+
+**Sous-cas de confidentialité :** après ajout d'une sollicitation et traitement administratif, vérifier que ni l'événement administratif de traitement ni ses métadonnées ne sont retournés au contributeur, même après livraison de REQ-018. Le commentaire partagé reste consultable si l'accès est valide.
 
 **Résultat obtenu :** à remplir à l'exécution.
 

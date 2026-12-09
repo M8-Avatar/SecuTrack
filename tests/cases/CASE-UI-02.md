@@ -1,8 +1,8 @@
 # CASE-UI-02 — Impression lisible des écrans principaux
 
 **Spec couverte :** SPEC-UI-02
-**Exigences :** REQ-019
-**Version :** 2.3
+**Exigences :** REQ-019, REQ-023
+**Version :** 2.4
 
 ## Conditions d'exécution
 
@@ -83,6 +83,8 @@ Pour TC-05 et TC-09, la liste des actions est complétée par des actions fictiv
 - Le résumé synthétique tient sur une page A4.
 - Aucune description détaillée des risques n'est présente.
 - Le rendu est lisible sur le format de papier retenu.
+
+**Sous-cas CR-04/Q73 :** préparer une demande en attente et un traitement antérieur par des commentaires distincts. Vérifier les trois vues imprimables, dont le bilan par période lorsqu'il est livré : aucune section, aucun état, contenu, compteur, auteur/date ou autre métadonnée de demande dans les données imprimables ni le rendu, même masqué. Les effectifs de criticité et le compteur des retards restent inchangés. Le statut métier de l'action demeure un champ distinct.
 
 **Résultat obtenu :** à remplir à l'exécution.
 
@@ -331,5 +333,7 @@ En l'absence de pagination à l'écran, utiliser une liste filtrée suffisamment
 - Le commentaire réservé au bureau est totalement absent du contenu imprimable, y compris des éléments masqués.
 - Aucune description détaillée de risque ou de point faible n'est présente.
 - Les indicateurs agrégés du feu tricolore restent visibles.
+
+**Sous-cas CR-04/Q73 :** préparer une demande en attente et un traitement antérieur par des commentaires distincts. Vérifier les trois vues imprimables, dont le bilan par période lorsqu'il est livré : aucune section, aucun état, contenu, compteur, auteur/date ou autre métadonnée de demande dans les données imprimables ni le rendu, même masqué. Les effectifs de criticité et le compteur des retards restent inchangés. Le statut métier de l'action demeure un champ distinct.
 
 **Résultat obtenu :** à remplir à l'exécution.
