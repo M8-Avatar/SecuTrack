@@ -3,6 +3,10 @@
 # Please see the documentation for all configuration options:
 # https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
 
+# cooldown : Dependabot attend 7 jours après la publication d'une version
+# avant de la proposer, le temps qu'une version compromise soit repérée
+# et retirée (attaque de la chaîne d'approvisionnement).
+
 version: 2
 updates:
   - package-ecosystem: "npm"
@@ -11,8 +15,12 @@ updates:
       interval: "weekly"
       day: "monday"
     open-pull-requests-limit: 5
-  
+    cooldown:
+      default-days: 7
+
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "monthly"
+    cooldown:
+      default-days: 7
