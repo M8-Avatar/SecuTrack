@@ -1,8 +1,8 @@
 # Cahier des charges — SecuTrack
 
 **Auteur :** Arnaud Bidel
-**Version :** v2.3 — 7 décembre 2026
-**Sources :** CR-01, CR-02, CR-03, analyse d'impact du CR-03
+**Version :** v2.4 — 9 décembre 2026
+**Sources :** CR-01, CR-02, CR-03, CR-04, analyses d'impact des CR-03 et CR-04
 
 > Ce document formalise le problème compris, pas la solution. Aucun nom de technologie, aucun nom de framework, aucune structure de base de données ici.
 
@@ -21,7 +21,7 @@ L'association gère des données critiques sans processus formalisé ni centrali
 | # | Objectif | Comment on saura que c'est atteint |
 |---|---|---|
 | 1 | Cartographier le patrimoine informationnel à protéger. | Une liste exhaustive du matériel et des données est saisie, et la gravité de chaque élément est évaluée. |
-| 2 | Faciliter l'identification visuelle des urgences. | Le tableau de bord affiche dès l'accueil un indicateur de criticité type « feu tricolore » ; les tâches en retard sont automatiquement signalées ; le contributeur voit ses échéances dès sa première page. **En moins de deux minutes**, l'administrateur sait ce qui est urgent et qui doit s'en occuper. |
+| 2 | Faciliter l'identification visuelle des urgences. | Le tableau de bord affiche dès l'accueil un indicateur de criticité type « feu tricolore » ; les tâches en retard sont automatiquement signalées ; le contributeur voit ses échéances dès sa première page. **En moins de deux minutes**, l'administrateur sait ce qui est urgent et qui doit s'en occuper. L'administrateur identifie dès son arrivée les tâches nécessitant une intervention du bureau, distinctement des retards et des échéances (CR-04/Q67, CR-04/Q72). |
 | 3 | Assurer la résolution et la traçabilité des vulnérabilités. | Les actions correctives sont assignées, leur statut est suivi, l'historique prouve « qui a fait quoi », et les actions d'un bénévole sortant sont réassignées avec trace de l'ancien assigné. |
 
 ## 4. Parties prenantes
@@ -68,11 +68,15 @@ L'association gère des données critiques sans processus formalisé ni centrali
 - Impression lisible des écrans principaux, via la fonction d'impression du navigateur.
 - Bilan des actions terminées par période (V1.1).
 
+- Demandes explicites d'intervention du bureau dans un commentaire partagé, traitement et collecte (V1, REQ-023 ; CR-04/Q74).
+- Compteur des sollicitations et restitution de l'auteur/date des traitements (V1.1, avançable en V1, REQ-024 ; CR-04/Q74).
+
 **Hors périmètre**
 
 | Élément écarté | Motif |
 |---|---|
 | Rappels automatiques par e-mail | Le client refuse de polluer les boîtes personnelles ; notifications in-app uniquement (CR-01/Q07, CR-02/Q20). |
+| Remontée systématique des commentaires ordinaires, détection automatique du motif et notification particulière au contributeur après traitement | Sollicitation volontaire uniquement ; aucune information de demande dans les impressions (CR-04/Q67, CR-04/Q68, CR-04/Q69, CR-04/Q73). |
 | Gestion des alertes RGPD complexes | Une case à cocher et une pondération suffisent ; refus de l'usine à gaz réglementaire (CR-01/Q10). |
 | Écran d'audit global avec recherche avancée | Un historique sous la tâche suffit ; les traces de compte sont consultables dans la fiche de compte (CR-01/Q11, CR-02/Q18, CR-02/Q28, CR-03/Q58). |
 | Inscription libre des utilisateurs | Création manuelle et contrôlée par les administrateurs (CR-01/Q13). |
@@ -88,7 +92,7 @@ L'association gère des données critiques sans processus formalisé ni centrali
 | Version | Échéance | Objectif |
 |---|---|---|
 | V1 | Janvier 2027 | Première mise en service couvrant les fonctionnalités indispensables au fonctionnement quotidien et à la traçabilité. |
-| V1.1 | Avant l'assemblée générale de fin juin 2027 | Reprise de la main administrative et bilan des actions terminées par période. |
+| V1.1 | Avant l'assemblée générale de fin juin 2027 | Reprise de la main administrative et bilan des actions terminées par période. Affichages complémentaires des demandes d'intervention (REQ-024) s'ils ne sont pas avancés en V1 (CR-04/Q74). |
 | Ultérieure | Non définie | Fonctionnalités dont le report a été autorisé sans échéance particulière. |
 
 La priorité MoSCoW s'apprécie au regard de la version cible
@@ -101,7 +105,7 @@ Les données nécessaires aux fonctionnalités différées doivent
 être collectées dès la V1 lorsque leur absence empêcherait
 une exploitation ultérieure.
 
-Source : CR-03/Q57, CR-03/Q65, CR-03/Q66.
+Source : CR-03/Q57, CR-03/Q65, CR-03/Q66, CR-04/Q74, CR-04/Q75.
 
 ## 7. Contraintes
 
@@ -128,7 +132,7 @@ Source : CR-03/Q57, CR-03/Q65, CR-03/Q66.
 | R-02 | Le nombre d'administrateurs disposant d'un accès total est strictement limité à deux. | CR-01/Q14, CR-02/Q25 | REQ-010 |
 | R-03 | Un contributeur ne visualise que les actions qui lui sont assignées ; il ne voit pas la liste globale des risques. | CR-01/Q05, CR-02/Q43 | REQ-005, REQ-102 |
 | R-04 | La présence de données personnelles/sensibles augmente mécaniquement la criticité du risque associé. | déduit — CR-01/Q10, CR-01/Q12 | REQ-003 |
-| R-05 | Les notifications sont uniquement visibles dans l'application ; aucun e-mail n'est envoyé. | CR-01/Q07, CR-02/Q20 | REQ-011 |
+| R-05 | Les notifications sont uniquement visibles dans l'application ; aucun e-mail n'est envoyé. Les demandes d'intervention ne remontent que sur sollicitation explicite du contributeur. | CR-01/Q07, CR-02/Q20, CR-04/Q67, CR-04/Q68 | REQ-011, REQ-023 |
 | R-06 | Une action dont l'échéance est dépassée est automatiquement marquée « en retard ». | CR-02/Q22 | REQ-007 |
 | R-07 | Le contributeur voit ses notifications et ses tâches dès sa première page après connexion. | CR-02/Q17, CR-02/Q23 | REQ-011 |
 | R-08 | Les changements de rôle, désactivations et réactivations de compte sont tracés avec identité et date. | CR-02/Q28, CR-03/Q64 | REQ-009, REQ-013, REQ-014 |
@@ -144,10 +148,11 @@ Source : CR-03/Q57, CR-03/Q65, CR-03/Q66.
 | R-18 | Sauvegarde quotidienne conservée 30 jours, avec test de restauration avant mise en service. | CR-02/Q36, CR-02/Q52 | REQ-108 |
 | R-19 | Le contributeur peut commencer, interrompre ou terminer ses propres actions. Seul un administrateur peut rouvrir une action terminée. | CR-03/Q60 | REQ-005 |
 | R-20 | Les commentaires partagés suivent la tâche lors de sa réassignation. Un commentaire réservé au bureau n'est accessible qu'aux administrateurs. La visibilité partagée est proposée par défaut. | CR-03/Q62, CR-03/Q66 | REQ-021 |
-| R-21 | Les administrateurs voient prioritairement les retards, puis les échéances de J à J+7 inclus. Les contributeurs utilisent les mêmes bornes, réparties en deux sections distinctes. | CR-03/Q61 | REQ-007, REQ-011 |
+| R-21 | Une section distincte de demandes d'intervention précède les sections d'échéances administratives. Dans le suivi des échéances, les administrateurs voient prioritairement les retards, puis les échéances de J à J+7 inclus. Les contributeurs utilisent les mêmes bornes, réparties en deux sections distinctes. | CR-03/Q61, CR-04/Q72, CR-04/Q75 | REQ-007, REQ-011, REQ-023 |
 | R-22 | La réactivation d'un compte existant exige une décision administrative explicite. Le compte retrouve uniquement le rôle contributeur, avec un nouvel accès provisoire, sans restauration automatique des anciennes assignations. | CR-03/Q64, CR-03/Q66 | REQ-014 |
 | R-23 | Chaque clôture effective est datée dès la V1. Le bilan par période ne comptabilise qu'une fois chaque action actuellement terminée, selon sa dernière clôture. | CR-03/Q65, déduit | REQ-004, REQ-022 |
-| R-24 | Les impressions excluent les commentaires et descriptions détaillées des risques. Elles comprennent l'ensemble des lignes correspondant aux filtres sélectionnés et restent lisibles en noir et blanc. | CR-03/Q65 | REQ-019 |
+| R-24 | Les impressions excluent les commentaires, les descriptions détaillées des risques et toute information relative aux demandes d'intervention, y compris les compteurs. Elles comprennent l'ensemble des lignes correspondant aux filtres sélectionnés et restent lisibles en noir et blanc. | CR-03/Q65, CR-04/Q73 | REQ-019, REQ-023 |
+| R-25 | Un contributeur actuellement autorisé peut demander explicitement l'intervention du bureau lors de l'ajout d'un commentaire partagé. Les sollicitations non traitées sont regroupées par tâche et visibles par tous les administrateurs actifs ; les tâches terminées sont prioritaires. Seul un traitement administratif explicite met fin à la demande en attente, sans modifier le statut de la tâche. Toute nouvelle sollicitation après traitement crée une nouvelle attente. Les sollicitations, l'auteur et la date du traitement sont conservés selon les règles de conservation applicables. | CR-04/Q67, CR-04/Q68, CR-04/Q69, CR-04/Q70, CR-04/Q71, CR-04/Q72, CR-04/Q74, CR-04/Q75 | REQ-023, REQ-024, REQ-021 |
 
 ## 9. Exigences fonctionnelles
 
@@ -161,17 +166,19 @@ Source : CR-03/Q57, CR-03/Q65, CR-03/Q66.
 | **CU 2 — Prioriser visuellement** | | | | | | |
 | REQ-020 | Permettre aux administrateurs d'enregistrer un scénario de risque rattaché à un actif, avec les informations nécessaires à son évaluation. | Must | V1 | Régularisation d'un besoin établi dès le premier entretien (analyse d'impact du CR-03). | Julien | CR-01/Q12, CR-02/Q18 |
 | REQ-002 | Calculer la criticité des risques et l'afficher sur un tableau de bord d'accueil type « feu tricolore ». | Must | V1 | Point d'entrée validé. | Julien | CR-01/Q09, CR-01/Q12, CR-02/Q18 |
-| REQ-007 | Signaler les actions actives en retard et présenter sur le tableau de bord administrateur les retards, puis les échéances de J à J+7 inclus, avec leur responsable. | Must | V1 | Exigence restaurée ; couvre le marquage automatique et la vue des retards. | Julien | CR-02/Q22, CR-02/Q24, CR-03/Q61 |
+| REQ-007 | Signaler les actions actives en retard et présenter sur le tableau de bord administrateur les retards, puis les échéances de J à J+7 inclus, avec leur responsable. Les sections d'échéances sont précédées de la section distincte de REQ-023 ; leur ordre interne et leurs bornes sont inchangés. | Must | V1 | Exigence restaurée ; couvre le marquage automatique et la vue des retards. | Julien | CR-02/Q22, CR-02/Q24, CR-03/Q61, CR-04/Q72 |
 | **CU 3 — Piloter et tracer** | | | | | | |
 | REQ-004 | Créer, assigner et suivre les actions correctives. Enregistrer chaque changement de statut effectif et la date de clôture dès la première mise en service. | Must | V1 | Cœur de la V1 validé. | Julien | CR-01/Q12, CR-02/Q18, CR-03/Q60, CR-03/Q65 |
 | REQ-005 | Permettre au contributeur de consulter ses propres tâches, de les commencer, de les remettre à faire ou de les terminer selon les transitions autorisées, et de les commenter. La réouverture d'une action terminée est réservée aux administrateurs. | Must | V1 | Couvre R-03 et R-19. | Thomas | CR-01/Q05, CR-01/Q07, CR-02/Q43, CR-02/Q44, CR-03/Q60 |
 | REQ-006 | Afficher un historique textuel des actions (qui, quoi, quand) directement dans le détail de chaque tâche. | Must | V1 | Remplace tout écran d'audit global. | Julien | CR-01/Q11, CR-02/Q18 |
 | REQ-011 | Afficher dès la première page du contributeur les tâches actives en retard, dues aujourd'hui et dues de J+1 à J+7 inclus. Aucun envoi automatique par e-mail. | Must | V1 | Condition de validation posée par le client. | Thomas | CR-02/Q17, CR-02/Q20, CR-02/Q21, CR-02/Q23, CR-03/Q61 |
-| REQ-012 | Fournir un parcours mobile simplifié permettant de consulter ses tâches, d'utiliser les transitions autorisées et de consulter ou d'ajouter les commentaires de suivi. | Must | V1 | Condition de validation posée par le client ; l'extension aux transitions et commentaires est déduite de l'usage de Thomas. | Thomas | CR-02/Q17, CR-02/Q38, CR-02/Q39, CR-03/Q60, CR-03/Q62 |
+| REQ-012 | Fournir un parcours mobile simplifié permettant de consulter ses tâches, d'utiliser les transitions autorisées et de consulter ou d'ajouter les commentaires de suivi. Le contributeur peut également demander l'intervention du bureau lors de la rédaction d'un commentaire sur smartphone, conformément à REQ-023. | Must | V1 | Condition de validation posée par le client ; l'extension aux transitions et commentaires est déduite de l'usage de Thomas. | Thomas | CR-02/Q17, CR-02/Q38, CR-02/Q39, CR-03/Q60, CR-03/Q62, CR-04/Q68, CR-04/Q74 |
 | REQ-021 | Permettre la consultation des commentaires de suivi par le contributeur actuellement assigné, y compris les commentaires des précédents assignés. Permettre aux administrateurs de réserver volontairement un commentaire au bureau, avec une visibilité partagée par défaut. | Must | V1 | Condition de la transmission des tâches, exigée dès janvier. | Julien, Thomas | CR-03/Q62, CR-03/Q66 |
+| REQ-023 | Permettre au contributeur autorisé de solliciter le bureau en ajoutant un commentaire partagé avec une case « J'ai besoin du bureau » décochée par défaut. Présenter en priorité à tous les administrateurs actifs une ligne par tâche comportant au moins une sollicitation non traitée, les tâches terminées en premier, avant les retards et dans une section distincte. Afficher une mention compacte en l'absence de demande. Permettre le traitement explicite de l'ensemble des sollicitations en attente d'une tâche, avec disparition commune du tableau de bord et réapparition lors d'une nouvelle sollicitation. La lecture ne vaut pas traitement ; aucune réouverture ni notification particulière au contributeur n'est automatique. Enregistrer dès la V1 les sollicitations et l'auteur et la date de chaque traitement. | Must | V1 | Socle et collecte indispensables dès janvier ; arbitrage CR-04/Q74. Couvre R-25. | Julien, Thomas | CR-04/Q67, CR-04/Q68, CR-04/Q69, CR-04/Q70, CR-04/Q71, CR-04/Q72, CR-04/Q73, CR-04/Q74, CR-04/Q75 |
+| REQ-024 | Afficher aux administrateurs le nombre de sollicitations actuellement en attente par tâche et permettre de consulter, dans le détail de la tâche, l'identité de l'administrateur ayant traité chaque demande et la date du traitement, à partir des données collectées dès la V1. | Should | V1.1 | Avançable en V1 après estimation, sans compromettre janvier ; cible avant l'assemblée générale de fin juin 2027. Dépend de REQ-023. | Julien | CR-04/Q69, CR-04/Q70, CR-04/Q74, CR-04/Q75 |
 | REQ-022 | Permettre aux administrateurs de sélectionner une période pour retrouver les actions terminées pendant celle-ci et exploiter la sélection dans les impressions prévues. | Must | V1.1 | Bilan de l'assemblée générale de fin juin 2027 ; les dates de clôture sont collectées dès la V1 (REQ-004). | Julien | CR-03/Q65, CR-03/Q66 |
 | REQ-018 | Permettre au contributeur de consulter l'historique autorisé des opérations métier concernant ses tâches. La consultation des commentaires de suivi relève d'une exigence distincte. | Should | Ultérieure | Report autorisé sans échéance ; le cloisonnement reste prioritaire. | Thomas | CR-02/Q56, CR-02/Q43, CR-03/Q57, CR-03/Q62 |
-| REQ-019 | Imprimer les écrans principaux et toutes les lignes correspondant aux filtres sélectionnés, dans un format lisible en noir et blanc, sans commentaires ni descriptions détaillées des risques. | Should | V1 | Demande explicite pour le bureau et l'assemblée générale, mais non bloquante pour la V1. | Julien | CR-02/Q46, CR-03/Q65, CR-03/Q66 |
+| REQ-019 | Imprimer les écrans principaux et toutes les lignes correspondant aux filtres sélectionnés, dans un format lisible en noir et blanc, sans commentaires ni descriptions détaillées des risques. Toute information relative aux demandes d'intervention, y compris leur nombre, est exclue. | Should | V1 | Demande explicite pour le bureau et l'assemblée générale, mais non bloquante pour la V1. | Julien | CR-02/Q46, CR-03/Q65, CR-03/Q66, CR-04/Q73 |
 | **CU 4 — Administrer les comptes et les transitions** | | | | | | |
 | REQ-009 | Création des comptes et modification des rôles par les administrateurs, avec traçabilité. | Must | V1 | Arbitré au CR-03 ; découle de R-01. | Julien | CR-01/Q13, CR-01/Q14, CR-02/Q28, CR-03/Q57 |
 | REQ-010 | Limiter à deux le nombre d'administrateurs actifs simultanés. | Must | V1 | Arbitré au CR-03 ; non reportable ; découle de R-02. | Julien | CR-01/Q14, CR-02/Q25, CR-03/Q57 |
@@ -186,7 +193,7 @@ Source : CR-03/Q57, CR-03/Q65, CR-03/Q66.
 | ID | Exigence | Comment on la vérifie | Source |
 |---|---|---|---|
 | REQ-101 | Accessibilité métier : l'évaluation des actifs utilise des questions fermées contextualisées, pas des notes abstraites. | Présence d'un questionnaire métier du type « Peut-on fonctionner si ce PC est en panne ? ». | CR-01/Q08 |
-| REQ-102 | Cloisonnement des données : un contributeur ne peut techniquement pas accéder à la cartographie globale des risques ; le cloisonnement s'étend aux commentaires réservés au bureau et aux données retournées lors des consultations et impressions. | Tentative d'accès direct à la liste des risques ou à un commentaire réservé avec un compte contributeur : refus et message clair. | CR-01/Q05, CR-03/Q62, CR-03/Q65 |
+| REQ-102 | Cloisonnement des données : un contributeur ne peut techniquement pas accéder à la cartographie globale des risques ; le cloisonnement s'étend aux commentaires réservés au bureau et aux données retournées lors des consultations et impressions. Le cloisonnement couvre les opérations de traitement et les métadonnées administratives des demandes. | Tentative d'accès direct à la liste des risques ou à un commentaire réservé avec un compte contributeur : refus et message clair. Un contributeur ne peut traiter une demande ; les données de demande sont absentes du modèle de données imprimable et du rendu. | CR-01/Q05, CR-03/Q62, CR-03/Q65, CR-04/Q69, CR-04/Q73, CR-04/Q75, déduit |
 | REQ-103 | Contrôle d'accès : aucune page d'inscription publique n'existe ou n'est accessible. | Absence de lien « S'inscrire » ; échec d'une URL d'inscription générique. | CR-01/Q13 |
 | REQ-104 | Politique de mots de passe : longueur minimale imposée, sans obligation de caractères spéciaux. Les mots de passe provisoires ont une durée de validité limitée, doivent être remplacés et sont invalidés après utilisation effective ou renouvellement. | Échec avec mot de passe court ; succès avec mot de passe long alphanumérique ; refus d'un mot de passe provisoire expiré. | CR-01/Q13, CR-03/Q63 |
 | REQ-105 | Minimisation RGPD : ne collecter que le nécessaire à l'authentification et au suivi. Pas d'adresse IP, pas de téléphone, pas d'adresse postale, pas de date de naissance. | Le modèle utilisateur ne contient aucun champ personnel superflu. | CR-02/Q42, déduit — CR-01/Q06 |
@@ -213,6 +220,7 @@ Source : CR-03/Q57, CR-03/Q65, CR-03/Q66.
 | QO-04 | Fermée — CR-03/Q57 | Priorités et versions cibles définies. |
 | QO-05 | Fermée — CR-03/Q58 | Historique dans la fiche de compte dès janvier. |
 | QO-06 | Fermée — CR-03/Q59 | Enveloppe votée de 12 €/mois, souscription conditionnelle. |
+| QO-ACTION-04-01 | Tranchée — CR-04/Q67-Q75 | Demandes explicites, regroupées par tâche et traitées par tout administrateur actif ; socle et collecte en V1, affichages complémentaires reportables à V1.1. Voir REQ-023, REQ-024 et R-25. |
 
 La sélection de l'offre d'hébergement reste un travail à réaliser. Il ne s'agit plus d'une question ouverte sur le montant du budget.
 
@@ -223,6 +231,7 @@ La sélection de l'offre d'hébergement reste un travail à réaliser. Il ne s'a
 | v1.2 | 18/08/2026 | oui, le 18/11/2026 | Validée sous réserve de deux points : notifications in-app visibles dès connexion et parcours mobile contributeur. |
 | v2.2 | 06/12/2026 | non | Version officielle de la refonte ; à présenter en relecture finale. |
 | v2.3 | 07/12/2026 | non | Formalise les décisions de la simulation CR-03. La synthèse a été validée en séance (CR-03/Q66), mais le document v2.3 lui-même n'a pas encore fait l'objet d'une relecture client distincte. |
+| v2.4 | 09/12/2026 | non | Formalise le CR-04. La synthèse a été validée pendant la simulation (CR-04/Q75) ; la version documentaire v2.4 n'a pas fait l'objet d'une relecture client distincte. |
 
 > Les versions 2.0 et 2.1 étaient des brouillons internes, non diffusés et non soumis au client. Elles ne constituent pas des versions du présent document.
 
@@ -271,21 +280,6 @@ La sélection de l'offre d'hébergement reste un travail à réaliser. Il ne s'a
 | CR-02/Q55 | Actions d'un bénévole sortant réassignées ; trace de l'ancien assigné. | REQ-015, R-14 |
 | CR-02/Q56 | Contributeur peut voir l'historique de sa propre tâche, pas les risques. | REQ-018, REQ-102 |
 
-## Annexe C — Traçabilité CR-03
-
-| Question | Décision retenue | Exigence / règle |
-|---|---|---|
-| CR-03/Q57 | Priorités arbitrées : V1 en janvier, reprise de la main avant l'assemblée générale de fin juin, dernière connexion et historique contributeur reportables ; traces de compte consultables dès janvier. | REQ-009, REQ-010, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017, REQ-018 |
-| CR-03/Q58 | Historique des comptes dans la fiche de chaque utilisateur ; pas d'écran global. | REQ-013 |
-| CR-03/Q59 | Plafond de 12 €/mois tout compris voté ; offre présentée avant souscription, règlement par le trésorier, sans engagement pluriannuel. | REQ-111, CT-04 |
-| CR-03/Q60 | Le contributeur peut commencer, interrompre ou terminer ; réouverture réservée aux administrateurs ; commentaire facultatif. | REQ-004, REQ-005, REQ-012, R-19 |
-| CR-03/Q61 | Tableau de bord administrateur : retards, puis échéances de J à J+7 inclus, avec responsable ; mêmes bornes que le contributeur. | REQ-007, REQ-011, R-21 |
-| CR-03/Q62 | Commentaires partagés transmis au nouvel assigné ; case « réservé au bureau » dès janvier. | REQ-012, REQ-018, REQ-021, R-20 |
-| CR-03/Q63 | Remise et réinitialisation autonomes par les administrateurs ; mot de passe provisoire à durée de validité limitée. | REQ-104 |
-| CR-03/Q64 | Réactivation explicite du compte existant, rôle contributeur, nouvel accès provisoire, sans reprise des anciennes tâches. | REQ-013, REQ-014, R-08, R-22 |
-| CR-03/Q65 | Impression de toutes les lignes filtrées, en noir et blanc, sans commentaires ni détails des risques ; bilan par période pour juin ; dates de clôture enregistrées dès janvier. | REQ-004, REQ-019, REQ-022, REQ-106, R-23, R-24 |
-| CR-03/Q66 | Synthèse validée ; case « réservé au bureau » décochée par défaut ; réactivation jamais automatique. | REQ-016, REQ-021, REQ-022 |
-
 ## Annexe B — Journal des corrections de la revue du 6 décembre 2026
 
 | Point de revue | Correction apportée en v2.2 |
@@ -302,3 +296,32 @@ La sélection de l'offre d'hébergement reste un travail à réaliser. Il ne s'a
 | Mention d'identifiants retirés | Supprimées du corps du document pour ne pas déclencher de fausse rupture de traçabilité. |
 
 > Les identifiants d'exigences ne sont volontairement pas cités dans cette annexe : le script de traçabilité relève chaque identifiant présent dans le fichier et exigerait une source `CR-nn/Qnn` ou « déduit » sur la même ligne. Les corrections concernées sont décrites par leur intitulé.
+
+## Annexe C — Traçabilité CR-03
+
+| Question | Décision retenue | Exigence / règle |
+|---|---|---|
+| CR-03/Q57 | Priorités arbitrées : V1 en janvier, reprise de la main avant l'assemblée générale de fin juin, dernière connexion et historique contributeur reportables ; traces de compte consultables dès janvier. | REQ-009, REQ-010, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017, REQ-018 |
+| CR-03/Q58 | Historique des comptes dans la fiche de chaque utilisateur ; pas d'écran global. | REQ-013 |
+| CR-03/Q59 | Plafond de 12 €/mois tout compris voté ; offre présentée avant souscription, règlement par le trésorier, sans engagement pluriannuel. | REQ-111, CT-04 |
+| CR-03/Q60 | Le contributeur peut commencer, interrompre ou terminer ; réouverture réservée aux administrateurs ; commentaire facultatif. | REQ-004, REQ-005, REQ-012, R-19 |
+| CR-03/Q61 | Tableau de bord administrateur : retards, puis échéances de J à J+7 inclus, avec responsable ; mêmes bornes que le contributeur. | REQ-007, REQ-011, R-21 |
+| CR-03/Q62 | Commentaires partagés transmis au nouvel assigné ; case « réservé au bureau » dès janvier. | REQ-012, REQ-018, REQ-021, R-20 |
+| CR-03/Q63 | Remise et réinitialisation autonomes par les administrateurs ; mot de passe provisoire à durée de validité limitée. | REQ-104 |
+| CR-03/Q64 | Réactivation explicite du compte existant, rôle contributeur, nouvel accès provisoire, sans reprise des anciennes tâches. | REQ-013, REQ-014, R-08, R-22 |
+| CR-03/Q65 | Impression de toutes les lignes filtrées, en noir et blanc, sans commentaires ni détails des risques ; bilan par période pour juin ; dates de clôture enregistrées dès janvier. | REQ-004, REQ-019, REQ-022, REQ-106, R-23, R-24 |
+| CR-03/Q66 | Synthèse validée ; case « réservé au bureau » décochée par défaut ; réactivation jamais automatique. | REQ-016, REQ-021, REQ-022 |
+
+## Annexe D — Traçabilité CR-04
+
+| Source | Décision | Exigences / règles |
+|---|---|---|
+| CR-04/Q67 | Remontée à l'écran des seules sollicitations utiles, aucun e-mail | REQ-023, R-05 |
+| CR-04/Q68 | Case décochée par défaut, sans motif | REQ-012, REQ-023, R-25 |
+| CR-04/Q69 | Traitement explicite et partagé, attribution conservée | REQ-023, REQ-024, R-25 |
+| CR-04/Q70 | Une ligne par tâche, historique et relances | REQ-023, REQ-024, R-25 |
+| CR-04/Q71 | Tâches terminées prioritaires | REQ-023, R-25 |
+| CR-04/Q72 | Section prioritaire distincte des retards, état vide compact | REQ-007, REQ-023, R-21 |
+| CR-04/Q73 | Exclusion complète des impressions | REQ-019, REQ-102, REQ-023, R-24 |
+| CR-04/Q74 | Socle et collecte en V1, deux affichages reportables | REQ-023, REQ-024, R-25 |
+| CR-04/Q75 | Synthèse confirmée ; égalité des administrateurs ; lecture sans traitement | REQ-023, REQ-024, R-25 |

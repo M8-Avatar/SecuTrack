@@ -1,19 +1,20 @@
 # Spécifications Fonctionnelles — Domaine UI (Interfaces utilisateur)
 
 **Domaine :** Adaptation mobile et impression des écrans principaux.
-**Version :** 2.3
-**Exigences couvertes :** REQ-012, REQ-019
+**Version :** 2.4
+**Exigences couvertes :** REQ-012, REQ-019, REQ-023
 
 ## SPEC-UI-01 — Parcours mobile simplifié du contributeur
 
-**Version :** 2.3
+**Version :** 2.4
 
 **Exigences couvertes :**
 - REQ-012
+- REQ-023
 
-**Règles métier :** R-03, R-05, R-06, R-07, R-19, R-20
+**Règles métier :** R-03, R-05, R-06, R-07, R-19, R-20, R-25
 **Contraintes :** CT-02, CT-06, CT-07
-**Sources :** CR-02/Q17, CR-02/Q23, CR-02/Q38, CR-02/Q39, CR-02/Q41, CR-02/Q43, CR-02/Q44, CR-03/Q60, CR-03/Q62
+**Sources :** CR-02/Q17, CR-02/Q23, CR-02/Q38, CR-02/Q39, CR-02/Q41, CR-02/Q43, CR-02/Q44, CR-03/Q60, CR-03/Q62, CR-04/Q68, CR-04/Q74, CR-04/Q75
 
 ### Contexte
 
@@ -46,6 +47,7 @@ Le parcours mobile prioritaire comprend :
 - le démarrage, l'interruption et la clôture d'une tâche ;
 - la consultation des commentaires partagés ;
 - la rédaction d'un commentaire ;
+- la sollicitation explicite du bureau lors de la rédaction d'un commentaire ;
 - le signalement d'une erreur de clôture, sans réouverture de la tâche par le contributeur ;
 - la déconnexion.
 
@@ -156,6 +158,19 @@ L'adaptation mobile ne constitue pas un mécanisme de sécurité distinct. Les c
 **Source :** déduit — CR-02/Q17, CR-02/Q38.
 **Justification :** permettre la réalisation du parcours complet sans ordinateur.
 
+#### SC-09 — Sollicitation du bureau sur smartphone
+
+**Given** un contributeur consulte une tâche autorisée sur smartphone
+**When** il rédige un commentaire
+**Then** la case « J'ai besoin du bureau » est identifiable, utilisable sur écran tactile et décochée par défaut
+**And** il peut enregistrer un commentaire avec ou sans sollicitation, y compris sur une tâche DONE
+**And** le résultat réel de l'enregistrement est indiqué à proximité du formulaire
+**And** les règles de SPEC-ACTION-04 restent applicables.
+
+La case, son libellé et la commande d'ajout sont utilisables aux largeurs de référence existantes (320 et 390 px CSS), sans défilement horizontal. Aucune commande administrative de traitement n'est proposée.
+
+**Source :** CR-04/Q68, CR-04/Q74, CR-04/Q75, déduit.
+
 ### Critères de validation de l'interface
 
 Les dimensions suivantes sont retenues comme références de test :
@@ -183,6 +198,8 @@ La validation de ces critères ne constitue pas une déclaration de conformité 
 - **Connexion interrompue pendant une opération :** l'interface ne confirme pas une modification dont le résultat n'est pas établi. L'état réel est vérifié lors de la reprise de la communication.
 - **Compte nécessitant un changement obligatoire de mot de passe :** le parcours reste réalisable depuis le smartphone.
 - **Compte désactivé :** les restrictions habituelles s'appliquent, indépendamment de l'appareil utilisé.
+
+- **Commentaire vide avec case cochée :** refus. Après un échec, conserver le brouillon et le choix tant que le droit d'accès est valide (décision déduite).
 
 ### Ce que la spec ne couvre pas
 
@@ -219,13 +236,14 @@ Les références précises aux maquettes seront renseignées lors de leur réali
 
 ## SPEC-UI-02 — Impression lisible des écrans principaux
 
-**Version :** 2.3
+**Version :** 2.4
 
 **Exigences couvertes :**
 - REQ-019
+- REQ-023
 
 **Contraintes :** CT-02, CT-06
-**Sources :** CR-02/Q40, CR-02/Q41, CR-02/Q46, CR-03/Q65, CR-03/Q66
+**Sources :** CR-02/Q40, CR-02/Q41, CR-02/Q46, CR-03/Q65, CR-03/Q66, CR-04/Q73, CR-04/Q75
 
 ### Contexte
 
@@ -261,6 +279,8 @@ Contenu attendu des présentations imprimables :
 - **Inventaire des actifs :** inventaire administratif, sans scénarios de risques ni commentaires.
 - **Liste des actions :** toutes les lignes filtrées, même sur plusieurs pages. Aucun commentaire.
 
+Les demandes d'intervention sont exclusivement consultables à l'écran. Pour les trois présentations imprimables, la sélection positive des champs autorisés exclut la section des demandes, les sollicitations, leurs états, leurs compteurs, l'identité et la date du traitement ainsi que toute métadonnée permettant de déduire leur existence. Ces données ne sont pas incluses dans le modèle de données destiné à l'impression, et pas seulement masquées par CSS. Le feu tricolore, les effectifs de criticité et le compteur des actions en retard restent inchangés. Le statut métier de l'action demeure un champ distinct des demandes et peut être imprimé dans la liste conformément au périmètre existant.
+
 La présentation imprimable est construite à partir d'une sélection explicite des champs autorisés, avec une réponse serveur dédiée aux données imprimables lorsque cela est nécessaire. Masquer les commentaires par une règle de style d'impression ne suffit pas.
 
 Cela ne constitue pas un générateur de rapports PDF : le navigateur reste chargé de l'impression.
@@ -277,6 +297,8 @@ Il n'est pas possible d'empêcher un administrateur autorisé de réaliser une c
 **And** le compteur des actions en retard est présent
 **And** le résumé synthétique tient sur une page A4
 **And** la présentation est lisible sur papier.
+
+Aucune information de demande (section, contenu, état, compteur, auteur/date de traitement ou autre métadonnée) ne figure dans les données imprimables ni dans leur rendu (CR-04/Q73).
 
 **Source :** CR-02/Q46, CR-03/Q65.
 
@@ -370,6 +392,8 @@ L'éventuelle possibilité offerte par le navigateur d'enregistrer son impressio
 **And** aucune description détaillée de risque ou de point faible n'est présente
 **And** les indicateurs agrégés du feu tricolore restent visibles
 **And** la présentation respecte les droits de l'utilisateur.
+
+Aucune information de demande (section, contenu, état, compteur, auteur/date de traitement ou autre métadonnée) ne figure dans les données imprimables ni dans leur rendu (CR-04/Q73).
 
 **Source :** CR-03/Q65, CR-03/Q66.
 
